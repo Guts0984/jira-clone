@@ -7,6 +7,16 @@ import tseslint from 'typescript-eslint';
 import webPackage from './apps/web/package.json' with { type: 'json' };
 
 const WEB_FILES = ['apps/web/**/*.{ts,tsx}'];
+const ARCH_FIXTURES = 'tools/arch-fixtures/';
+
+const fsdPublicApiOnly = {
+  patterns: [
+    {
+      regex: '^@/(_pages|widgets|features|entities)/[^/]+/(?!@x/|index\\.server$).+',
+      message: 'Import another slice only through its public API: @/<layer>/<slice> (FSD).',
+    },
+  ],
+};
 
 const onlyWeb = (config) =>
   Object.keys(config).every((key) => key === 'ignores' || key === 'name')
@@ -14,7 +24,14 @@ const onlyWeb = (config) =>
     : { ...config, files: WEB_FILES };
 
 export default defineConfig(
-  globalIgnores(['**/node_modules/', '**/dist/', '**/.next/', '**/coverage/', '**/next-env.d.ts']),
+  globalIgnores([
+    '**/node_modules/',
+    '**/dist/',
+    '**/.next/',
+    '**/coverage/',
+    '**/next-env.d.ts',
+    ARCH_FIXTURES,
+  ]),
 
   js.configs.recommended,
 
@@ -44,9 +61,13 @@ export default defineConfig(
       react: { version: webPackage.dependencies.react },
     },
   },
+  {
+    files: [...WEB_FILES, `${ARCH_FIXTURES}web/**/*.{ts,tsx}`],
+    rules: { 'no-restricted-imports': ['error', fsdPublicApiOnly] },
+  },
 
   {
-    files: ['**/*.config.{js,ts}', 'eslint.config.js'],
+    files: ['**/*.config.{js,ts}', 'eslint.config.js', `${ARCH_FIXTURES}**`],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
   },

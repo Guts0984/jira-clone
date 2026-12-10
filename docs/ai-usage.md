@@ -89,3 +89,10 @@ Format:
 - Verified how: re-read pnpm CI, setup-node, pnpm/action-setup, GitHub concurrency and security-hardening docs live; checked latest action versions with `gh api`; `actionlint` 1.7.12 clean; ran the same commands in a clean copy.
 - Corrected: —
 - Rejected and why: the full CI from assignment §9 (the author chose lint only, #75; AI pointed out the deviation first); `pnpm/setup` (less explicit than `action-setup` + `setup-node`).
+
+## I6 — Architecture lint (backend + FSD)
+- Produced by AI: `.dependency-cruiser.cjs` (10 rules), `steiger.config.js`, ESLint FSD import rule + `@/` alias, 14 fixtures and `check.sh`, `lint:arch`/`test:arch` scripts.
+- Verified how: re-read dependency-cruiser rules/CLI/options docs, Steiger README and FSD public-API and Next.js pages live; probed Steiger with `_app`/`_pages` in a scratch tree before configuring it; checked that `.js` imports resolve to `.ts` files (otherwise rules match nothing); ran all fixtures (14/14) and a real-code violation in `backend-core`.
+- Corrected: `enhancedResolveOptions.extensionAlias` isn't a valid option (resolution worked without it); Steiger fixtures were first run on the wrong folder (fixture root instead of `src`), which also made a "no typo" check pass vacuously; the runner first printed an unrelated Steiger line.
+- Rejected and why: `eslint-plugin-boundaries` (dependency-cruiser was planned and maps 1:1 to the architecture table); presentation → domain ban (error mapping needs domain error types).
+- Review round 1: the user pasted a review listing four depcruise gaps (built-ins, deny-list, unresolvable imports, presentation → domain); AI closed each with a rule and a fixture.

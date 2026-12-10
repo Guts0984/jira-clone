@@ -112,10 +112,12 @@ Node 24 (`.nvmrc`), pnpm pinned by `packageManager`. Root scripts run the same s
 
 ```
 pnpm install               # CI: pnpm install --frozen-lockfile
-pnpm lint                  # eslint + prettier --check (dependency-cruiser + steiger added in I6)
+pnpm lint                  # eslint + prettier --check + lint:arch
+pnpm lint:arch             # dependency-cruiser (backend layers/contexts) + steiger (FSD, apps/web/src)
 pnpm format                # prettier --write
 pnpm typecheck             # tsc --noEmit per package (web: next typegen first)
-pnpm test                  # unit (Vitest, *.spec.ts next to the code)
+pnpm test                  # unit (Vitest, *.spec.ts next to the code) + test:arch
+pnpm test:arch             # architecture fixtures must fail with their rule (AC14), tools/arch-fixtures/check.sh
 pnpm test:int              # integration (Testcontainers) — from B2
 pnpm test:e2e              # API e2e (Supertest) + web e2e (Playwright) — later
 pnpm build                 # tsc builds for api/worker/packages, next build for web

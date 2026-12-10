@@ -8,22 +8,27 @@
   },
   "scripts": {
     "dev": "docker compose -f compose.yaml -f compose.dev.yaml up --build",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && prettier --check . && pnpm lint:arch",
+    "lint:arch": "depcruise apps/api/src apps/worker/src packages/backend-core/src --config .dependency-cruiser.cjs && steiger apps/web/src",
     "format": "prettier --write .",
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm -r --if-present test",
+    "test": "pnpm -r --if-present test && pnpm test:arch",
+    "test:arch": "tools/arch-fixtures/check.sh",
     "test:int": "pnpm -r --if-present test:int",
     "test:e2e": "pnpm -r --if-present test:e2e",
     "build": "pnpm -r --if-present build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@feature-sliced/steiger-plugin": "0.8.2",
     "@types/node": "24.19.4",
+    "dependency-cruiser": "18.9.1",
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "10.2.0",
     "globals": "17.15.0",
     "prettier": "3.10.2",
+    "steiger": "0.10.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0"
   }

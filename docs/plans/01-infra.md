@@ -67,7 +67,7 @@ varindex, Docker Hub nginx page (templates/envsubst section), OWASP HTTP Headers
 **Done when:** script passes against `docker compose up`; `nginx -t` passes in the container.
 **Review focus:** the regex location only matches the three endpoints; envsubst doesn't touch Nginx `$variables`.
 
-### I5 — CI skeleton `[~]`
+### I5 — CI skeleton `[x]`
 **Depends on:** I1 (I2 for image build job)
 **Read first:** https://docs.github.com/actions , https://pnpm.io/continuous-integration , docker/build-push-action docs.
 **Scope:**
@@ -78,16 +78,16 @@ varindex, Docker Hub nginx page (templates/envsubst section), OWASP HTTP Headers
 **Done when:** workflow YAML validates (`actionlint` if available) and the same commands pass locally.
 **Review focus:** no secrets needed; caching keys.
 
-### I6 — Architecture lint (backend + FSD) `[ ]`
+### I6 — Architecture lint (backend + FSD) `[~]`
 **Depends on:** I1
 **Read first:** https://github.com/sverweij/dependency-cruiser (rules reference), https://github.com/feature-sliced/steiger ,
 FSD public-api page.
 **Scope:**
-- [ ] `.dependency-cruiser.cjs`: domain → no `@nestjs`, `typeorm`, `ioredis`, `bullmq`, `express`, no `application`/
+- [x] `.dependency-cruiser.cjs`: domain → no `@nestjs`, `typeorm`, `ioredis`, `bullmq`, `express`, no `application`/
   `infrastructure`/`presentation`; application → no `infrastructure`/`presentation`; no cross-context deep imports; no cycles.
-- [ ] Steiger config for `apps/web/src` with the `_app`/`_pages` naming (check the plugin's config for renamed layers; ask if
+- [x] Steiger config for `apps/web/src` with the `_app`/`_pages` naming (check the plugin's config for renamed layers; ask if
   unsupported) + ESLint import restriction for cross-slice deep imports.
-- [ ] `pnpm lint` runs both; CI job included.
-- [ ] Negative fixtures (`tools/arch-fixtures/…`) + a test script that runs the linters on them and **expects failure** (AC14).
+- [x] `pnpm lint` runs both; CI job included.
+- [x] Negative fixtures (`tools/arch-fixtures/…`) + a test script that runs the linters on them and **expects failure** (AC14).
 **Done when:** clean repo passes; each fixture fails with a readable message.
 **Review focus:** rules are strict enough to catch a domain→TypeORM import and a feature→feature import.

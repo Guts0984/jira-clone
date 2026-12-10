@@ -1,0 +1,8 @@
+domain: the business rules. Task.assign() refuses a non-member.
+
+application: use cases that run the steps of one action. AssignTask: load → task.assign() → save. It talks to the outside through ports (interfaces).
+
+infrastructure: outbound adapters, the real code behind the ports.
+TypeOrmTaskRepository actually talks to Postgres. Also file storage, BullMQ, the clock.
+
+presentation: inbound adapters, the entry points that call use cases. HTTP controllers in apps/api, queue consumers in apps/worker
