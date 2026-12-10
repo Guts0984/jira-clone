@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
+import { HEARTBEAT_FILE, HEARTBEAT_INTERVAL_MS, Heartbeat } from './health/heartbeat.js';
 
-// Queue consumers, the outbox relay and policies are added here from W1 on.
-@Module({})
+@Module({
+  providers: [
+    { provide: Heartbeat, useFactory: () => new Heartbeat(HEARTBEAT_FILE, HEARTBEAT_INTERVAL_MS) },
+  ],
+})
 export class WorkerModule {}

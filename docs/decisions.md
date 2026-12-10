@@ -82,6 +82,8 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 71 | Nest HTTP adapter | **Express** (`@nestjs/platform-express`, Nest 12 default; `trust proxy` for #5). Nest recommends `platform-node` from 12.3 (default in 13) — revisit on upgrade *(was P13, I1)*. |
 | 72 | TypeScript version | **TypeScript 6.0.x**, not 7: typescript-eslint and eslint-config-next accept only `<6.1` *(was P14, I1)*. |
 | 73 | Node.js version | **Node 24 LTS** (`.nvmrc`, `engines >=24`), the author's local version; Node 26 is newer LTS, every tool used supports 24 (I1). |
+| 74 | Public port | Nginx is published on **8080** by default (`HTTP_PORT` in `.env`), the author's choice; nothing else is published in the production-like stack (I3). |
+| 75 | CI scope | **Deliberate deviation from the assignment (§9, line 230).** CI runs only `pnpm install --frozen-lockfile` + `pnpm lint`; typecheck, unit/integration/e2e tests and image builds are **not** in CI (run locally). The author's choice (I5). |
 
 ## Facts from current docs that change the assignment's wording
 

@@ -31,10 +31,10 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 
 **Stage 2 — Platform (≈2 days)**
 7. [x] I1 Monorepo skeleton
-8. [~] I2 Dockerfiles
-9. [ ] I3 Compose (prod-like + dev)
-10. [ ] I4 Nginx edge + per-IP auth rate limit
-11. [ ] I5 CI skeleton
+8. [x] I2 Dockerfiles
+9. [x] I3 Compose (prod-like + dev)
+10. [x] I4 Nginx edge + per-IP auth rate limit
+11. [~] I5 CI skeleton
 12. [ ] I6 Architecture lint (dependency-cruiser + Steiger)
 13. [ ] B1 API bootstrap (config, logs, errors, OpenAPI, health)
 14. [ ] B2 Persistence foundation (migrations, UoW, domain events → activity/outbox, Testcontainers, seed runner) ◆
@@ -110,6 +110,6 @@ transactions, Docker, or worker recovery (assignment §11).
 | AC10 10k CSV with 100 invalid | W4 |
 | AC11 worker restart / enqueue recovery | W2, W5, Q3 lab 5–6 |
 | AC12 container recreation + backup | Q3 labs 1–3 |
-| AC13 fresh clone + CI | I5, Q4 |
+| AC13 fresh clone + CI | I5 (lint only, #75), Q4 |
 | AC14 architecture lint | I6 |
 | AC15 archived project + nested resources | B6, B9, B11, B12 |

@@ -2,7 +2,5 @@ packages:
   - apps/*
   - packages/*
 
-# Dependency install scripts are blocked unless listed here (https://pnpm.io/settings#allowbuilds).
 allowBuilds:
-  # The native binary comes from an optional dependency; the postinstall check is not needed.
   '@swc/core': false

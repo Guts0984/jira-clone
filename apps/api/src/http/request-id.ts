@@ -1,0 +1,25 @@
+import { randomUUID } from 'node:crypto';
+import type { RequestHandler } from 'express';
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- Express request augmentation is only possible via its global namespace
+  namespace Express {
+    interface Request {
+      requestId: string;
+    }
+  }
+}
+
+export const REQUEST_ID_HEADER = 'X-Request-Id';
+
+const SAFE_REQUEST_ID = /^[A-Za-z0-9-]{1,64}$/;
+
+export function requestId(): RequestHandler {
+  return (req, res, next) => {
+    const incoming = req.get(REQUEST_ID_HEADER);
+    req.requestId =
+      incoming !== undefined && SAFE_REQUEST_ID.test(incoming) ? incoming : randomUUID();
+    res.setHeader(REQUEST_ID_HEADER, req.requestId);
+    next();
+  };
+}

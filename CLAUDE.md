@@ -121,7 +121,12 @@ pnpm test:e2e              # API e2e (Supertest) + web e2e (Playwright) — late
 pnpm build                 # tsc builds for api/worker/packages, next build for web
 pnpm --filter @app/api start   # node dist/main.js, GET /api/v1/health
 docker build -f infra/docker/<api|worker|web>.Dockerfile -t jira-<name> .   # context = repo root
-docker compose up --build  # from I3
+cp .env.example .env && docker compose up --build             # prod-like, http://localhost:8080
+pnpm dev                   # = docker compose -f compose.yaml -f compose.dev.yaml up --build (hot reload)
+docker compose down        # keeps volumes; `down -v` deletes data
+scripts/check-rate-limit.sh  # Nginx auth rate limit against a running stack (needs curl, jq)
+docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12   # validate .github/workflows
+# CI (.github/workflows/ci.yml) runs only install --frozen-lockfile + lint (decision #75)
 ```
 
 ## 7. Language

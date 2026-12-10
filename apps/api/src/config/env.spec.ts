@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { loadEnv } from './env.js';
+
+const valid = { DATABASE_URL: 'postgres://app:secret@postgres:5432/app' };
+
+describe('loadEnv (api)', () => {
+  it('applies defaults', () => {
+    expect(loadEnv(valid)).toEqual({ ...valid, NODE_ENV: 'development', PORT: 3000 });
+  });
+
+  it('turns PORT into a number', () => {
+    expect(loadEnv({ ...valid, PORT: '8081' }).PORT).toBe(8081);
+  });
+
+  it('fails when DATABASE_URL is missing', () => {
+    expect(() => loadEnv({})).toThrow(/DATABASE_URL/);
+  });
+
+  it('fails when DATABASE_URL is not a postgres URL', () => {
+    expect(() => loadEnv({ DATABASE_URL: 'mysql://x@db/app' })).toThrow(/DATABASE_URL/);
+  });
+
+  it('does not print the password in the error', () => {
+    const load = () => loadEnv({ DATABASE_URL: 'mysql://app:secret-value@db/app' });
+
+    expect(load).toThrow(/DATABASE_URL/);
+    expect(load).not.toThrow(/secret-value/);
+  });
+});

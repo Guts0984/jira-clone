@@ -1,8 +1,12 @@
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { requestId } from './http/request-id.js';
+
+//everything that changes how we handle http globally
 
 export const API_PREFIX = 'api/v1';
 
-// Shared by main.ts and the tests, so tests run the app exactly as production does.
-export function configureApp(app: INestApplication): void {
+export function configureApp(app: NestExpressApplication): void {
+  app.set('trust proxy', 1);
+  app.use(requestId());
   app.setGlobalPrefix(API_PREFIX);
 }

@@ -25,21 +25,28 @@ Status: **platform skeleton** (stage 2). Features are added slice by slice, see 
 ## How to run
 
 ```sh
-pnpm install
-pnpm build
-pnpm --filter @app/api start     # http://localhost:3000/api/v1/health
-pnpm --filter @app/web dev       # http://localhost:3000 (set PORT for the api to avoid a clash)
+cp .env.example .env               # set POSTGRES_PASSWORD
+docker compose up --build          # production-like stack: http://localhost:8080
 ```
 
-Docker images (one per app, build from the repo root):
+Only Nginx is published (port `HTTP_PORT`, default 8080): `/api/` goes to the backend, everything else to the
+web app. PostgreSQL, Redis, backend, worker and frontend are reachable only inside Docker. `migrate` runs once
+and exits before the backend and worker start.
+
+Development with hot reload (source folders are bind-mounted; PostgreSQL and Redis are also published on
+`127.0.0.1:5432` / `127.0.0.1:6379`):
 
 ```sh
-docker build -f infra/docker/api.Dockerfile -t jira-api .
-docker build -f infra/docker/worker.Dockerfile -t jira-worker .
-docker build -f infra/docker/web.Dockerfile -t jira-web .
+pnpm dev        # = docker compose -f compose.yaml -f compose.dev.yaml up --build
 ```
 
-`docker compose up --build` (the production-like stack behind Nginx) is added in I3–I4.
+Auth endpoints (`POST /api/v1/auth/login|register|refresh`) are rate-limited per client IP at Nginx
+(`NGINX_AUTH_RATE`, `NGINX_AUTH_BURST` in `.env`). Check it against a running stack: `scripts/check-rate-limit.sh`.
+
+Stop with `docker compose down` (data volumes are kept); `docker compose down -v` also deletes the data.
+
+Without Docker, the apps need their variables set: api `DATABASE_URL`; worker `DATABASE_URL`, `REDIS_URL`;
+web `API_INTERNAL_URL`. Each app refuses to start when one is missing or invalid.
 
 ## Checks
 

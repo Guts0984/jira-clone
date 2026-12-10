@@ -71,3 +71,21 @@ Format:
 - Verified how: re-read Docker multi-stage and cache docs, pnpm docker/deploy docs, Next.js standalone docs and the with-docker example live; built all four images on Docker Desktop; ran them (health `200`, `healthy`, uid 1000 vs root in the naive one, `docker stop` 0.4 s exit 0); checked the api runtime image has no dev tools or sources; proved the install layer is cached after a source change; tested `pnpm deploy` with a workspace dependency in a scratch copy.
 - Corrected: a sed-generated worker Dockerfile had the `apps/api` manifest line replaced by a duplicate (found by diffing against api, fixed); first cache test was confounded by an earlier identical build and a regex that missed single-digit steps, redone with a unique change.
 - Rejected and why: alpine (musl and native modules), corepack (being removed from Node; pnpm docs recommend the pnpm image), a shared `deps` stage (harder to explain), whole-monorepo install per image (slower).
+
+## I3 — Compose (prod-like + dev override)
+- Produced by AI: `compose.yaml`, `compose.dev.yaml`, minimal Nginx config, Dockerfile `deps`/`dev` stages, zod env validation in api/worker/web, `migrate` stub, worker heartbeat, README/CLAUDE.md/decision #74; removed non-critical comments from I1–I3 files on the author's request.
+- Verified how: re-read Compose startup order, merge, networking and volumes docs, postgres/redis Docker Hub pages and BullMQ "going to production" live; ran the stack (all healthy, only Nginx published, Redis settings read back, network isolation, uploads permissions, fail-fast with bad env, graceful stop) and the dev stack (source edits reloaded through Nginx in ~4 s).
+- Corrected: Next.js keeps serving when `register()` throws → explicit `process.exit(1)`; bracket `process.env['NEXT_RUNTIME']` defeated the build-time replacement → dot form; `nest start --watch` couldn't stop the old process without `ps` in the slim image → `procps` in the dev stage; a test used `expect.objectContaining` (an `any`) → rewritten.
+- Rejected and why: Compose Watch (bind mounts work and are simpler to explain); `internal: true` network now (complicates dev ports; Q2); tsx for dev (no decorator metadata). The author also discarded uncommitted work another session had made for the same scope, before this subpart started.
+
+## I4 — Nginx edge + per-IP auth rate limit
+- Produced by AI: Nginx template and snippets (rate limit, JSON 429/413, security headers, request id, `resolve` upstreams, dev websocket snippet), Compose env for Nginx, backend `trust proxy` + request-id middleware, `scripts/check-rate-limit.sh`, runbook lab 9 stub.
+- Verified how: re-read limit_req, upstream, core (resolver), headers, proxy and map module docs, the nginx Docker Hub page and the OWASP HTTP headers cheat sheet live; ran `nginx -t`, read the rendered config, ran the check script (11/11), inspected headers and access log, tested body limits, and forced a backend IP change to prove the `resolve` upstream follows it without restarting Nginx.
+- Corrected: a regex location would have been bypassable through `/auth/LOGIN` and `/auth/login/` (Express routes both) → `~*` and `/?$`, proven by the script; Nginx's 413 was an HTML page although `docs/api.md` requires the JSON envelope → `@payload_too_large`; a first IP-change test was inconclusive (Docker reused the address) and was redone.
+- Rejected and why: one zone per endpoint (no extra protection); `if ($request_method)` inside the location (the empty-key map is the documented way); HSTS and a full CSP now (no HTTPS; Next.js needs nonces).
+
+## I5 — CI skeleton
+- Produced by AI: `.github/workflows/ci.yml` (frozen install + lint), decision #75, plan/CLAUDE.md updates.
+- Verified how: re-read pnpm CI, setup-node, pnpm/action-setup, GitHub concurrency and security-hardening docs live; checked latest action versions with `gh api`; `actionlint` 1.7.12 clean; ran the same commands in a clean copy.
+- Corrected: —
+- Rejected and why: the full CI from assignment §9 (the author chose lint only, #75; AI pointed out the deviation first); `pnpm/setup` (less explicit than `action-setup` + `setup-node`).
