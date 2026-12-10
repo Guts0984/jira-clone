@@ -8,7 +8,7 @@ OpenAPI is updated in the same subpart as the endpoint; `packages/contracts` is 
 
 ## B-A · Platform foundation (stage 2)
 
-### B1 — API bootstrap: config, logging, errors, OpenAPI, health `[~]`
+### B1 — API bootstrap: config, logging, errors, OpenAPI, health `[x]`
 **Depends on:** I4
 **Read first:** NestJS request lifecycle, validation, exception filters, lifecycle events, OpenAPI intro,
 async-local-storage recipe; OWASP Logging cheat sheet.
@@ -27,7 +27,7 @@ async-local-storage recipe; OWASP Logging cheat sheet.
 logs contain no cookie values.
 **Review focus:** filter mapping table; logger redaction.
 
-### B2 — Persistence foundation: DataSource, migrations, UoW, test harness, seed runner `[ ]`
+### B2 — Persistence foundation: DataSource, migrations, UoW, test harness, seed runner `[x]`
 **Depends on:** B1
 **Read first:** TypeORM transactions, migrations (setup/generate/run/revert), data source options; PostgreSQL transaction
 isolation; Testcontainers for Node docs.
@@ -37,10 +37,10 @@ isolation; Testcontainers for Node docs.
   `service_completed_successfully`.
 - [ ] `UnitOfWork` port (backend-core application) + TypeORM adapter with ALS-held transactional EntityManager;
   `BaseTypeOrmRepository.manager()` helper.
-- [ ] Integration test harness: Testcontainers PostgreSQL (+ Redis helper), migrate up once per suite, truncate between tests;
+- [ ] Integration test harness: Testcontainers PostgreSQL (Redis helper moved to W1, first Redis user), migrate up once per suite, truncate between tests;
   tests independent of order.
 - [ ] Test: UoW rollback (two inserts, throw → none persisted); nested `run` reuses the same transaction.
-- [ ] CI: migrations up → down (all) → up on fresh DB.
+- [ ] Migrations up → down (all) → up on fresh DB, as an integration test (not CI, #75, #81).
 - [ ] Seed runner skeleton (`pnpm seed`), idempotent, data added by later subparts.
 - [ ] Shared-kernel building blocks in backend-core (technical, not a DDD shared kernel between teams): `AggregateRoot`
   base (id, version, `recordEvent()`, `pullEvents()`), `DomainEvent` base (name, occurredAt, actorId, aggregateId,
@@ -63,7 +63,8 @@ OWASP Password Storage, Authentication cheat sheets.
   `RefreshSession` (family id, hashed token, expiresAt, revokedAt, replacedBy), domain errors.
 - [ ] Ports: `UserRepository`, `RefreshSessionRepository`, `PasswordHasher`, `TokenIssuer`, `Clock`, `LoginThrottle`.
 - [ ] Adapters: TypeORM entities + mappers + repositories; Argon2id hasher (OWASP params); migration for `users`,
-  `refresh_sessions`, throttle storage (P2) with unique normalized email.
+  `refresh_sessions`, throttle storage (P2) with unique normalized email; the same migration adds the FK
+  `activity_logs.actor_id → users` (created without it in B2, #80).
 - [ ] Unit tests (VOs, session rotation rules) + integration tests (unique email race → one wins).
 **Done when:** tests green; dependency-cruiser green.
 **Review focus:** what is a VO vs entity here; where hashing happens.
@@ -110,7 +111,8 @@ OWASP Password Storage, Authentication cheat sheets.
 **Depends on:** B5
 **Read first:** book ch. 4 (ACL/OHS), ch. 6 (application layer, concurrency); PostgreSQL SELECT locking clause; NestJS custom providers.
 **Scope:**
-- [ ] Migrations: `projects` (with `version`), `project_members` (unique(project_id,user_id), partial unique OWNER).
+- [ ] Migrations: `projects` (with `version`), `project_members` (unique(project_id,user_id), partial unique OWNER);
+  FK `activity_logs.project_id → projects` (created without it in B2, #80).
 - [ ] `ProjectRepository` (loads project + members; save = conditional UPDATE on `projects.version` + member diff, events
   persisted by the UoW base from B2). `MembershipQuery` port with `findForShare(projectId, userId)` (read lock) used by
   every PM use case (404 for outsiders).

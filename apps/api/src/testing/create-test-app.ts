@@ -4,8 +4,9 @@ import type { Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { Logger } from 'nestjs-pino';
+import type { DataSource } from 'typeorm';
 import { AppModule } from '../app.module.js';
-import { ENV } from '../config/config.module.js';
+import { DATA_SOURCE, ENV } from '../constants.js';
 import type { Env } from '../config/env.js';
 import { configureApp } from '../configure-app.js';
 import { LOG_DESTINATION } from '../logging/logging.module.js';
@@ -19,6 +20,7 @@ export async function createTestApp(
   options: {
     env?: Partial<Env>;
     controllers?: Type[];
+    databaseUp?: boolean;
     beforeInit?: (app: NestExpressApplication) => void;
   } = {},
 ): Promise<TestApp> {
@@ -26,6 +28,7 @@ export async function createTestApp(
     NODE_ENV: 'test',
     PORT: 0,
     DATABASE_URL: 'postgres://app:test@localhost:5432/app',
+    DB_POOL_SIZE: 1,
     LOG_LEVEL: 'info',
     ...options.env,
   };
@@ -45,6 +48,8 @@ export async function createTestApp(
     .useValue(env)
     .overrideProvider(LOG_DESTINATION)
     .useValue(destination)
+    .overrideProvider(DATA_SOURCE)
+    .useValue(fakeDataSource(options.databaseUp ?? true))
     .compile();
 
   const app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true });
@@ -57,4 +62,11 @@ export async function createTestApp(
     app,
     logs: () => lines.map((line) => JSON.parse(line) as Record<string, unknown>),
   };
+}
+
+function fakeDataSource(up: boolean): Pick<DataSource, 'query' | 'isInitialized'> {
+  return {
+    isInitialized: false,
+    query: () => (up ? Promise.resolve([{ '?column?': 1 }]) : Promise.reject(new Error('down'))),
+  } as Pick<DataSource, 'query' | 'isInitialized'>;
 }

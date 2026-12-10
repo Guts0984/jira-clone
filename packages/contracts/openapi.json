@@ -26,7 +26,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "The API can serve requests.",
+            "description": "The API can reach the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatusDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unreachable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -55,7 +65,7 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["ok"]
+            "enum": ["ok", "unavailable"]
           }
         },
         "required": ["status"]

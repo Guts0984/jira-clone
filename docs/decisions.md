@@ -88,6 +88,9 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 77 | Contracts generator | **openapi-typescript** (types only), despite maintenance mode and its TS ^5 peer (we use 6.0, #72) (B1). |
 | 78 | API docs exposure | Swagger UI `/api/v1/docs` and `/api/v1/openapi.json` are served **only outside production** (B1). |
 | 79 | Workspace packages | **Build first**: `lint`/`typecheck`/`test` build backend-core before running; api dev container runs backend-core `tsc --watch` next to Nest; Vitest reads backend-core sources (closes the I1 follow-up, B1). |
+| 80 | Activity log FKs | B2 creates `activity_logs` **without** its two FKs (their tables don't exist yet); B3 adds `actor_id → users`, B6 adds `project_id → projects`. End state = ERD (B2). |
+| 81 | Migration round trip | "Up → down (all) → up on a fresh DB" runs as an **integration test** (`pnpm test:int`), not in CI (#75) (B2). |
+| 82 | backend-core test location | Tests live in `packages/backend-core/tests/`, mirroring `src/`; shared test helpers in `src/test-setup/` (not built). Apps keep `*.spec.ts` next to the code. (Author, B2 review.) |
 
 ## Facts from current docs that change the assignment's wording
 

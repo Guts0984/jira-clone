@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
-import { API_PREFIX } from '../api-prefix.js';
+import { API_PREFIX } from '../constants.js';
 import { ApiErrorDto, FieldErrorDto } from '../http/api-error.dto.js';
 
 export const DOCS_PATH = `${API_PREFIX}/docs`;

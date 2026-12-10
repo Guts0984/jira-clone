@@ -9,12 +9,17 @@ describe('loadEnv (api)', () => {
       ...valid,
       NODE_ENV: 'development',
       PORT: 3000,
+      DB_POOL_SIZE: 10,
       LOG_LEVEL: 'info',
     });
   });
 
   it('turns PORT into a number', () => {
     expect(loadEnv({ ...valid, PORT: '8081' }).PORT).toBe(8081);
+  });
+
+  it('rejects a pool size of 0', () => {
+    expect(() => loadEnv({ ...valid, DB_POOL_SIZE: '0' })).toThrow(/DB_POOL_SIZE/);
   });
 
   it('rejects an unknown LOG_LEVEL', () => {

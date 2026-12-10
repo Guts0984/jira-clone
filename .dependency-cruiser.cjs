@@ -19,7 +19,7 @@ module.exports = {
       severity: 'error',
       comment:
         'Allow-list: domain imports only its own module domain and platform/domain. No framework, ORM, library, Node built-in or outer layer.',
-      from: { path: `(^|/)src/(${CONTEXTS}/[^/]+|platform)/domain/`, pathNot: '\\.spec\\.ts$' },
+      from: { path: `(^|/)src/(${CONTEXTS}/[^/]+|platform)/domain/` },
       to: { pathNot: ['(^|/)src/$2/domain/', '(^|/)src/platform/domain/'] },
     },
     {

@@ -116,7 +116,7 @@ pnpm lint                  # eslint + prettier --check + lint:arch
 pnpm lint:arch             # dependency-cruiser (backend layers/contexts) + steiger (FSD, apps/web/src)
 pnpm format                # prettier --write
 pnpm typecheck             # builds backend-core, then tsc --noEmit per package (web: next typegen first)
-pnpm test                  # unit (Vitest, *.spec.ts next to the code) + test:arch
+pnpm test                  # unit (Vitest; backend-core: tests/ mirrors src/, helpers in src/test-setup; apps: *.spec.ts next to the code) + test:arch
 pnpm test:arch             # architecture fixtures must fail with their rule (AC14), tools/arch-fixtures/check.sh
 pnpm test:int              # integration (Testcontainers) — from B2
 pnpm test:e2e              # API e2e (Supertest) + web e2e (Playwright) — later

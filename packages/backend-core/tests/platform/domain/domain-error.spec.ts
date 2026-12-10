@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DomainError } from './domain-error.js';
+import { DomainError } from '../../../src/platform/domain/domain-error.js';
 
 class ProjectArchived extends DomainError {
   readonly code = 'PROJECT_ARCHIVED';

@@ -1,7 +1,6 @@
 import { Global, Module } from '@nestjs/common';
+import { ENV } from '../constants.js';
 import { loadEnv } from './env.js';
-
-export const ENV = Symbol('ENV');
 
 @Global()
 @Module({

@@ -1,5 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { API_PREFIX } from './api-prefix.js';
+import { API_PREFIX } from './constants.js';
 import type { Env } from './config/env.js';
 import { requestId } from './http/request-id.js';
 import { serveOpenApi } from './openapi/openapi.js';

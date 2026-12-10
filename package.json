@@ -14,11 +14,12 @@
     "typecheck": "pnpm --filter @app/backend-core build && pnpm -r --if-present typecheck",
     "test": "pnpm --filter @app/backend-core build && pnpm -r --if-present test && pnpm test:arch",
     "test:arch": "tools/arch-fixtures/check.sh",
-    "test:int": "pnpm -r --if-present test:int",
+    "test:int": "pnpm --filter @app/backend-core build && pnpm -r --if-present test:int",
     "test:e2e": "pnpm -r --if-present test:e2e",
     "build": "pnpm -r --if-present build",
     "contracts:generate": "scripts/contracts.sh generate",
-    "contracts:check": "scripts/contracts.sh check"
+    "contracts:check": "scripts/contracts.sh check",
+    "seed": "docker compose exec backend node dist/seed.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

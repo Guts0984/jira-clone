@@ -42,7 +42,7 @@ export interface components {
   schemas: {
     HealthStatusDto: {
       /** @enum {string} */
-      status: 'ok';
+      status: 'ok' | 'unavailable';
     };
     ApiErrorDto: {
       /** @example VALIDATION_FAILED */
@@ -102,8 +102,17 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description The API can serve requests. */
+      /** @description The API can reach the database. */
       200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HealthStatusDto'];
+        };
+      };
+      /** @description The database is unreachable. */
+      503: {
         headers: {
           [name: string]: unknown;
         };

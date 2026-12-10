@@ -36,8 +36,8 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 10. [x] I4 Nginx edge + per-IP auth rate limit
 11. [x] I5 CI skeleton
 12. [x] I6 Architecture lint (dependency-cruiser + Steiger)
-13. [~] B1 API bootstrap (config, logs, errors, OpenAPI, health)
-14. [ ] B2 Persistence foundation (migrations, UoW, domain events → activity/outbox, Testcontainers, seed runner) ◆
+13. [x] B1 API bootstrap (config, logs, errors, OpenAPI, health)
+14. [x] B2 Persistence foundation (migrations, UoW, domain events → activity/outbox, Testcontainers, seed runner) ◆
 
 **Stages 3–4 — Feature slices (≈7 days)**
 

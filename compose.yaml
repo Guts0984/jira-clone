@@ -58,6 +58,7 @@ services:
     environment:
       PORT: 3000
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
       DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-app}
     volumes:
       - uploads_data:/app/uploads

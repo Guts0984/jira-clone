@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { writeFile } from 'node:fs/promises';
 import { NestFactory } from '@nestjs/core';
-import { API_PREFIX } from '../api-prefix.js';
+import { API_PREFIX } from '../constants.js';
 import { AppModule } from '../app.module.js';
 import { buildOpenApiDocument } from './openapi.js';
 

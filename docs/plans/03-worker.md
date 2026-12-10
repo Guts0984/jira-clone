@@ -18,6 +18,7 @@ crashes, out-of-order delivery). W1–W3 run in the Tasks slice (needed for deci
 - [ ] SIGTERM/SIGINT → stop relay loop → `await worker.close()` → close DB/Redis → exit 0; `uncaughtException` /
   `unhandledRejection` logged; compose `stop_grace_period` set.
 - [ ] Health: lightweight probe used by the compose healthcheck.
+- [ ] Testcontainers Redis helper for integration tests (moved here from B2).
 **Done when:** `docker compose stop worker` exits cleanly (exit code 0, logs show the close sequence).
 **Review focus:** shutdown order.
 

@@ -20,6 +20,16 @@ describe('health endpoints', () => {
     expect(response.body).toEqual({ status: 'ok' });
   });
 
+  it('answers ready 503 unavailable when the database is unreachable', async () => {
+    const down = await createTestApp({ databaseUp: false });
+
+    const response = await request(down.app.getHttpServer()).get('/api/v1/health/ready');
+
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({ status: 'unavailable' });
+    await down.app.close();
+  });
+
   it('does not write a request log line for health probes', async () => {
     await request(testApp.app.getHttpServer()).get('/api/v1/health/live');
 

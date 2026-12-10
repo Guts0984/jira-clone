@@ -2,8 +2,7 @@ import { Module } from '@nestjs/common';
 import type { Request } from 'express';
 import { LoggerModule } from 'nestjs-pino';
 import { stdTimeFunctions, type DestinationStream } from 'pino';
-import { API_PREFIX } from '../api-prefix.js';
-import { ENV } from '../config/config.module.js';
+import { API_PREFIX, ENV } from '../constants.js';
 import type { Env } from '../config/env.js';
 import { requestContext } from '../http/request-context.js';
 
