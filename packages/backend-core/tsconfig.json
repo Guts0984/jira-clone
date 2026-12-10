@@ -8,5 +8,5 @@
     "declaration": true,
     "outDir": "dist"
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "test-setup"]
 }

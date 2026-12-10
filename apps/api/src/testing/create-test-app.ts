@@ -21,6 +21,8 @@ export async function createTestApp(
     env?: Partial<Env>;
     controllers?: Type[];
     databaseUp?: boolean;
+    /** A real, initialised DataSource (integration tests); otherwise a fake one. */
+    dataSource?: DataSource;
     beforeInit?: (app: NestExpressApplication) => void;
   } = {},
 ): Promise<TestApp> {
@@ -30,6 +32,11 @@ export async function createTestApp(
     DATABASE_URL: 'postgres://app:test@localhost:5432/app',
     DB_POOL_SIZE: 1,
     LOG_LEVEL: 'info',
+    APP_ORIGIN: 'http://localhost:8080',
+    JWT_SECRET: 'test-jwt-secret-test-jwt-secret-0123',
+    CSRF_SECRET: 'test-csrf-secret-test-csrf-secret-012',
+    ACCESS_TOKEN_TTL_SECONDS: 900,
+    REFRESH_TOKEN_TTL_SECONDS: 604_800,
     ...options.env,
   };
   const lines: string[] = [];
@@ -49,7 +56,7 @@ export async function createTestApp(
     .overrideProvider(LOG_DESTINATION)
     .useValue(destination)
     .overrideProvider(DATA_SOURCE)
-    .useValue(fakeDataSource(options.databaseUp ?? true))
+    .useValue(options.dataSource ?? fakeDataSource(options.databaseUp ?? true))
     .compile();
 
   const app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true });

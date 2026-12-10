@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { openTestDatabase, type TestDatabase } from '../../../../src/test-setup/test-database.js';
+import { openTestDatabase, type TestDatabase } from '../../../../test-setup/test-database.js';
 
 describe('TypeOrmUnitOfWork', () => {
   let db: TestDatabase;

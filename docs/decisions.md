@@ -90,7 +90,13 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 79 | Workspace packages | **Build first**: `lint`/`typecheck`/`test` build backend-core before running; api dev container runs backend-core `tsc --watch` next to Nest; Vitest reads backend-core sources (closes the I1 follow-up, B1). |
 | 80 | Activity log FKs | B2 creates `activity_logs` **without** its two FKs (their tables don't exist yet); B3 adds `actor_id → users`, B6 adds `project_id → projects`. End state = ERD (B2). |
 | 81 | Migration round trip | "Up → down (all) → up on a fresh DB" runs as an **integration test** (`pnpm test:int`), not in CI (#75) (B2). |
-| 82 | backend-core test location | Tests live in `packages/backend-core/tests/`, mirroring `src/`; shared test helpers in `src/test-setup/` (not built). Apps keep `*.spec.ts` next to the code. (Author, B2 review.) |
+| 82 | backend-core test location | Tests live in `packages/backend-core/tests/`, mirroring `src/`; shared test helpers in `test-setup/` (not built). Apps keep `*.spec.ts` next to the code. (Author, B2 review.) |
+| 83 | Temporary lock numbers | 5 failed logins in a row for one email → locked for 1 minute; a successful login clears the count. Constants in code (`LoginLock`), not env. No time window: the count only resets on success or when it locks. |
+| 84 | Repository style | Repositories write plain SQL through the unit of work's `EntityManager` and map rows to domain objects by hand; no TypeORM entity classes. TypeORM = connection, transactions, migrations. |
+| 85 | Bad-password check | Not done: the only password rule is length 15–128 (#62). OWASP also suggests blocking common/breached passwords; skipped as out of scope for this task. |
+| 86 | Session cookies (final, B4) | `access_token` (JWT HS256 with `sub` + `sid`, 15 min), `refresh_token` (7 days, Path `/api/v1/auth`), `csrf_token` (readable, as long as the refresh). All SameSite=Lax (api.md §4; the plan's "Strict" for refresh was older), Secure in production. Lifetimes: `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_SECONDS`. Completes #65. |
+| 87 | Origin check | Every POST/PATCH/PUT/DELETE must carry `Origin` exactly equal to `APP_ORIGIN`; a missing `Origin` is rejected too (403 `CSRF_INVALID`), and `Sec-Fetch-Site: cross-site` is rejected. One global guard does Origin → @Public → access token → CSRF token. |
+| 88 | Logout | `POST /auth/logout` is public (no access token needed, Origin still checked): it ends the Session of the refresh cookie if any and always clears cookies. An access token stays valid until it expires (≤ 15 min). |
 
 ## Facts from current docs that change the assignment's wording
 

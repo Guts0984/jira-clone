@@ -1,7 +1,7 @@
 import { createDataSource } from '@app/backend-core';
-import { loadEnv } from './config/env.js';
+import { loadDatabaseEnv } from './config/env.js';
 
-const env = loadEnv();
+const env = loadDatabaseEnv();
 const dataSource = createDataSource({
   url: env.DATABASE_URL,
   poolSize: 1,

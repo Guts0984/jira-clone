@@ -1,6 +1,6 @@
 import { createDataSource, TypeOrmUnitOfWork } from '@app/backend-core';
 import type { EntityManager } from 'typeorm';
-import { loadEnv } from './config/env.js';
+import { loadDatabaseEnv } from './config/env.js';
 
 export type Seeder = {
   name: string;
@@ -9,7 +9,7 @@ export type Seeder = {
 
 const SEEDERS: Seeder[] = [];
 
-const env = loadEnv();
+const env = loadDatabaseEnv();
 const dataSource = createDataSource({
   url: env.DATABASE_URL,
   poolSize: 1,

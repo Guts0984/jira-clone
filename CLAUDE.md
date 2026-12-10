@@ -56,7 +56,7 @@ one pattern; DDD is the methodology, not a third architecture). Same structure i
 ```
 <context>/<module>/domain          plain TS only: aggregates, entities, value objects, domain events/errors/services
 <context>/<module>/application     use cases, ports/in, ports/out, policies, authorization, transaction boundaries
-<context>/<module>/infrastructure  TypeORM entities+repositories+mappers, fs storage, BullMQ, clock …
+<context>/<module>/infrastructure  repositories (plain SQL via TypeORM EntityManager + row mappers, #84), fs storage, BullMQ, clock …
 <context>/<module>/presentation    HTTP controllers, DTOs, mappers (inbound adapters); queue consumers live in worker
 <context>.module.ts                composition root: binds port tokens → adapters
 ```
@@ -116,9 +116,9 @@ pnpm lint                  # eslint + prettier --check + lint:arch
 pnpm lint:arch             # dependency-cruiser (backend layers/contexts) + steiger (FSD, apps/web/src)
 pnpm format                # prettier --write
 pnpm typecheck             # builds backend-core, then tsc --noEmit per package (web: next typegen first)
-pnpm test                  # unit (Vitest; backend-core: tests/ mirrors src/, helpers in src/test-setup; apps: *.spec.ts next to the code) + test:arch
+pnpm test                  # unit (Vitest; backend-core: tests/ mirrors src/, helpers in test-setup; apps: *.spec.ts next to the code) + test:arch
 pnpm test:arch             # architecture fixtures must fail with their rule (AC14), tools/arch-fixtures/check.sh
-pnpm test:int              # integration (Testcontainers) — from B2
+pnpm test:int              # integration (Testcontainers): backend-core repos/UoW + api auth flow (AC01)
 pnpm test:e2e              # API e2e (Supertest) + web e2e (Playwright) — later
 pnpm build                 # tsc builds for api/worker/packages, next build for web
 pnpm contracts:generate    # api OpenAPI → packages/contracts (openapi.json + src/generated/api.ts)

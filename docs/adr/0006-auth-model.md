@@ -23,7 +23,7 @@ CSRF protection; auth rate limiting; no tokens or passwords in logs; "explain th
 - **CSRF (#69):** `csrf_token` cookie = HMAC(server secret, session id + random), readable by JS, echoed in
   `X-CSRF-Token` on every unsafe request; exact `Origin` check and reject `Sec-Fetch-Site: cross-site`. Register, login
   and refresh have no session yet → Origin + Fetch Metadata only.
-- **Passwords:** Argon2id, 19 MiB, t=2, p=1 (#70); 15–128 characters, no composition rules (#62).
+- **Passwords:** Argon2id, 19 MiB, t=2, p=1 (#70); 15–128 characters, no composition rules (#62), no breached-password check (#85).
 - **Throttling, two layers:** Nginx per IP on login/register/refresh (#5, #7); temporary lock per **email** in
   PostgreSQL (#6, #52). Unknown emails are locked too, so the lock reveals nothing; works with Redis down.
 - **What reveals an account:** login never (same `INVALID_CREDENTIALS`); register does (`EMAIL_TAKEN`), unavoidable

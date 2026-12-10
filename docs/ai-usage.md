@@ -109,4 +109,16 @@ Format:
 - Verified how: re-read TypeORM 1.x transactions, data source options, 0.3→1.0 upgrade guide and migrations pages, PostgreSQL 19 isolation/locking/trigger docs and Testcontainers Node docs live; read TypeORM's installed `DataSource` types and Postgres query runner (`[rows, rowCount]` for UPDATE); ran integration tests on PostgreSQL 19; broke the UoW on purpose to see the rollback tests fail; ran the compose stack (migrate → backend, ready 200, seed, second migrate is a no-op).
 - Corrected: backend-core had `types: []` (no Node types for infrastructure); unit config would also have picked up `*.int.spec.ts`; ready as a thrown 503 would have become 500 through the filter.
 - Rejected and why: `@nestjs/typeorm` (not needed); migration globs (differ between src and dist); a Redis test helper now (no Redis user before W1); a large test matrix (author asked for light tests).
-- B2 review round 1 (author's request): moved backend-core specs into `tests/` mirroring `src/`, renamed `src/testing` → `src/test-setup`, adjusted Vitest/tsconfig/depcruise; verified with lint, typecheck, unit, int and arch tests.
+- B2 review round 1 (author's request): moved backend-core specs into `tests/` mirroring `src/`, renamed `src/testing` → `test-setup`, adjusted Vitest/tsconfig/depcruise; verified with lint, typecheck, unit, int and arch tests.
+
+## B3 — Identity domain + persistence
+- Produced by AI: Identity domain (User, Email, DisplayName, PasswordPolicy, RefreshSession, LoginLock), ports, plain-SQL repositories, Argon2id hasher, login throttle adapter, migration, 4 small test files.
+- Verified: lint, typecheck, unit tests, `pnpm test:int` (9) against real PostgreSQL, including the concurrent same-email registration and the 5-fails lock.
+- Corrected: B2 repository test now inserts a real user because of the new `actor_id` FK; plan's "family id" dropped to match the ERD and #47.
+- Rejected: TypeORM entity classes (author chose plain SQL, #84); breached-password check (author: over-engineering, #85); exponential lock (author switched to a fixed 1-minute lock, #83).
+
+## B4 — Auth use cases + HTTP
+- Produced by AI: Register/LogIn/Refresh/LogOut/GetMe use cases, SessionStarter, jose token issuer, global AuthGuard (Origin + access token + signed CSRF), cookies, auth controller + DTOs, env/compose additions, AC01 integration test.
+- Verified: lint, typecheck, unit tests, `pnpm test:int` (AC01 green against real PostgreSQL), Docker stack through Nginx with curl (register → me → refresh → logout, cross-origin 403), logs scanned for secrets, rate-limit script.
+- Corrected: `migrate`/`seed` failed in Docker because they loaded the full API env; they now load only `DATABASE_URL`. Register test used an email with spaces, which the DTO's `@IsEmail` rejects.
+- Rejected: refresh cookie SameSite=Strict from the plan (api.md/ADR 0006 say Lax, #86); separate auth and CSRF guards (one guard keeps the order explicit).

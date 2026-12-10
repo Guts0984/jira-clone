@@ -8,6 +8,7 @@ import {
 import type { Response } from 'express';
 import type { DataSource } from 'typeorm';
 import { DATA_SOURCE } from '../constants.js';
+import { Public } from '../identity/presentation/http/auth.guard.js';
 
 export class HealthStatusDto {
   @ApiProperty({ enum: ['ok', 'unavailable'] })
@@ -15,6 +16,7 @@ export class HealthStatusDto {
 }
 
 @ApiTags('health')
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(@Inject(DATA_SOURCE) private readonly dataSource: DataSource) {}

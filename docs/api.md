@@ -17,7 +17,7 @@ return data from the model it just changed).
 | Ids | UUID strings. |
 | Times | ISO 8601 in UTC, e.g. `2026-12-09T14:03:00.000Z`. `dueDate` is a plain date `YYYY-MM-DD`. |
 | Auth | Cookies set by the API (§4). The browser sends them automatically (`credentials: 'include'`). |
-| CSRF | Every `POST`/`PATCH`/`DELETE` except register, login and refresh sends header `X-CSRF-Token` = value of the `csrf_token` cookie (P5). Register/login/refresh are protected by the exact `Origin` check + `Sec-Fetch-Site`. |
+| CSRF | Every `POST`/`PATCH`/`DELETE` except register, login and refresh sends header `X-CSRF-Token` = value of the `csrf_token` cookie (P5). Register, login, refresh and logout are protected by the exact `Origin` check + `Sec-Fetch-Site` only. A request without `Origin` is rejected (#87). |
 | Paging | Query `page` (≥ 1, default 1) and `limit` (1–100, default 20). Response `{ items, total, page, limit }`. |
 | Order | Every list has a fixed order and ends with `id` as tie-breaker, so pages never overlap. |
 | Version | Edits of a task, a project's details and a comment send the `version` the user saw. If someone saved first → 409 `VERSION_CONFLICT`, nothing changes. Deleting a task sends `?version=`. |
@@ -140,6 +140,7 @@ Checks run in this order; the first failing one answers:
 | 409 | `TASK_INVALID_TRANSITION` | Status change not allowed (incl. same status, #48) |
 | 409 | `ASSIGNEE_NOT_MEMBER` | Assignee isn't a member of this project |
 | 409 | `VERSION_CONFLICT` | Someone saved a newer version first → reload and try again |
+| 429 | `LOGIN_TEMPORARILY_LOCKED` | 5 failed logins in a row for this email → locked for 1 minute (#83) |
 | 413 | `PAYLOAD_TOO_LARGE` | Attachment or import file over 10 MiB (also answered by Nginx) |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Request body isn't JSON / multipart where expected |
 | 415 | `FILE_TYPE_NOT_ALLOWED` | Attachment content isn't PDF/PNG/JPEG, whatever its name says |
@@ -265,7 +266,7 @@ archived, retries exhausted, #34).
 
 ## 4. Session cookies
 
-Names and lifetimes are drafts; B4 fixes them (#65).
+Final since B4 (#86). Lifetimes are set by `ACCESS_TOKEN_TTL_SECONDS` / `REFRESH_TOKEN_TTL_SECONDS`.
 
 | Cookie | Holds | Flags | Lifetime |
 |---|---|---|---|

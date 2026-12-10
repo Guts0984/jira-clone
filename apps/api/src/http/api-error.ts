@@ -10,9 +10,11 @@ export type ApiErrorResponse = {
 
 const STATUS_BY_KIND: Record<DomainErrorKind, HttpStatus> = {
   invalid: HttpStatus.BAD_REQUEST,
-  'not-found': HttpStatus.NOT_FOUND,
+  unauthenticated: HttpStatus.UNAUTHORIZED,
   forbidden: HttpStatus.FORBIDDEN,
+  'not-found': HttpStatus.NOT_FOUND,
   conflict: HttpStatus.CONFLICT,
+  'rate-limited': HttpStatus.TOO_MANY_REQUESTS,
 };
 
 const CODE_BY_HTTP_STATUS: Partial<Record<number, { code: string; message: string }>> = {

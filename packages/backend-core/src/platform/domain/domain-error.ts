@@ -1,4 +1,5 @@
-export type DomainErrorKind = 'invalid' | 'not-found' | 'forbidden' | 'conflict';
+export type DomainErrorKind =
+  'invalid' | 'unauthenticated' | 'forbidden' | 'not-found' | 'conflict' | 'rate-limited';
 
 export abstract class DomainError extends Error {
   abstract readonly code: string;

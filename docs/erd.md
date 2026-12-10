@@ -78,7 +78,6 @@ which emails exist.
 |---|---|---|
 | email | text | PK, normalised. **No FK** to users, on purpose |
 | failed_count | int | NN, ≥ 0 |
-| window_started_at | timestamptz | when the current count started |
 | locked_until | timestamptz | null = not locked |
 
 **`refresh_sessions`**

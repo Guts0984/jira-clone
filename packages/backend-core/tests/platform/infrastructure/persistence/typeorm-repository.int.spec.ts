@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { openTestDatabase, type TestDatabase } from '../../../../src/test-setup/test-database.js';
+import { openTestDatabase, type TestDatabase } from '../../../../test-setup/test-database.js';
 import { AggregateRoot } from '../../../../src/platform/domain/aggregate-root.js';
 import { DomainEvent } from '../../../../src/platform/domain/domain-event.js';
 import { TypeOrmRepository } from '../../../../src/platform/infrastructure/persistence/typeorm-repository.js';
@@ -109,6 +109,10 @@ describe('TypeOrmRepository.saveAggregate', () => {
     await db.truncateAll();
     counter = new Counter(randomUUID(), 1, 'old');
     await db.dataSource.query(`INSERT INTO test_counters VALUES ($1, 'old', 1)`, [counter.id]);
+    await db.dataSource.query(
+      `INSERT INTO users (id, email, display_name, password_hash, version) VALUES ($1, 'actor@example.com', 'Actor', 'hash', 1)`,
+      [ACTOR_ID],
+    );
   });
 
   afterAll(async () => {

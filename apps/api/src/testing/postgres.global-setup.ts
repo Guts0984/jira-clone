@@ -1,6 +1,6 @@
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { createDataSource } from '@app/backend-core';
 import type { TestProject } from 'vitest/node';
-import { createDataSource } from '../platform/infrastructure/persistence/data-source.js';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -8,20 +8,16 @@ declare module 'vitest' {
   }
 }
 
-export const POSTGRES_IMAGE = 'postgres:19.0';
-
 let container: StartedPostgreSqlContainer | undefined;
 
 export async function setup(project: TestProject): Promise<void> {
-  container = await new PostgreSqlContainer(POSTGRES_IMAGE).withDatabase('app_test').start();
-  const databaseUrl = container.getConnectionUri();
-
-  const dataSource = createDataSource({ url: databaseUrl, poolSize: 2, applicationName: 'tests' });
+  container = await new PostgreSqlContainer('postgres:19.0').withDatabase('app_test').start();
+  const url = container.getConnectionUri();
+  const dataSource = createDataSource({ url, poolSize: 1, applicationName: 'migrate' });
   await dataSource.initialize();
   await dataSource.runMigrations();
   await dataSource.destroy();
-
-  project.provide('databaseUrl', databaseUrl);
+  project.provide('databaseUrl', url);
 }
 
 export async function teardown(): Promise<void> {

@@ -34,7 +34,7 @@ the book would implement as transaction scripts (ADR 0008 lists them for the def
 packages/backend-core/src/<context>/<module>/      # used by api and worker
   domain/{aggregates,entities,value-objects,events,errors,services}
   application/{use-cases,ports/in,ports/out,policies}
-  infrastructure/{persistence/typeorm/{entities,repositories,mappers},adapters}
+  infrastructure/   repositories (plain SQL + row mapping, #84), adapters
 apps/api/src/<context>/<module>/presentation/http/{controllers,dto,mappers}
 apps/api/src/<context>/<context>.module.ts          # composition root (api process)
 apps/worker/src/<context>/consumers/                 # inbound queue adapters (policies, import process)
@@ -84,7 +84,7 @@ Only create folders that hold code. Contexts talk only through the other context
     read DTOs — no aggregate loading (book ch. 8: commands vs queries; not full CQRS).
 12. **Ports** = TS interface + `Symbol` token in `application/ports/out`; adapters in `infrastructure`; bound in the module
     (`{ provide: TASK_REPOSITORY, useClass: TypeOrmTaskRepository }`); use cases registered with `useFactory` so
-    `application/` has no NestJS imports. ORM entities ≠ domain objects; explicit mappers.
+    `application/` has no NestJS imports. No ORM entity classes (#84): repositories write SQL and map rows to domain objects explicitly.
 13. **Transactions**: `UnitOfWork.run()` → `dataSource.transaction()`, manager in AsyncLocalStorage, every repository uses
     it. READ COMMITTED + version check (ADR 0003).
 14. **Authorization** inside the transaction: read the actor's membership with `SELECT … FOR SHARE` (a read lock, not a

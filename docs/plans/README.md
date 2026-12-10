@@ -42,8 +42,8 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 **Stages 3–4 — Feature slices (≈7 days)**
 
 *Slice: Auth*
-15. [ ] B3 Identity domain + persistence
-16. [ ] B4 Auth use cases + HTTP (cookies, rotation, CSRF, account throttle)
+15. [x] B3 Identity domain + persistence
+16. [x] B4 Auth use cases + HTTP (cookies, rotation, CSRF, account throttle)
 17. [ ] F1 FSD skeleton, providers, shared UI
 18. [ ] F2 API client, single-flight refresh, server client
 19. [ ] F3 Auth screens & session

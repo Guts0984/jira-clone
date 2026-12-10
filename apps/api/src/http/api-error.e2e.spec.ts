@@ -3,6 +3,7 @@ import { DomainError } from '@app/backend-core';
 import { IsString, MaxLength } from 'class-validator';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Public } from '../identity/presentation/http/auth.guard.js';
 import { createTestApp, type TestApp } from '../testing/create-test-app.js';
 import type { ApiErrorDto } from './api-error.dto.js';
 
@@ -21,6 +22,7 @@ class ProbeArchived extends DomainError {
   }
 }
 
+@Public()
 @Controller('probe')
 class ProbeController {
   private readonly logger = new Logger(ProbeController.name);
@@ -50,6 +52,7 @@ class ProbeController {
 describe('error envelope and request logging', () => {
   let testApp: TestApp;
   const http = () => request(testApp.app.getHttpServer());
+  const post = (path: string) => http().post(path).set('Origin', 'http://localhost:8080');
 
   beforeAll(async () => {
     testApp = await createTestApp({ controllers: [ProbeController] });
@@ -60,8 +63,7 @@ describe('error envelope and request logging', () => {
   });
 
   it('answers an unknown field with 400 VALIDATION_FAILED and the request id of the header', async () => {
-    const response = await http()
-      .post('/api/v1/probe')
+    const response = await post('/api/v1/probe')
       .set('X-Request-Id', 'req-unknown-field')
       .send({ title: 'ok', priority: 'HIGH' });
 
@@ -76,7 +78,7 @@ describe('error envelope and request logging', () => {
   });
 
   it('lists every invalid field without echoing the value', async () => {
-    const response = await http().post('/api/v1/probe').send({ title: 'far too long' });
+    const response = await post('/api/v1/probe').send({ title: 'far too long' });
 
     expect(response.status).toBe(400);
     expect((response.body as ApiErrorDto).details).toEqual([
@@ -86,8 +88,7 @@ describe('error envelope and request logging', () => {
   });
 
   it('answers malformed JSON with 400 VALIDATION_FAILED', async () => {
-    const response = await http()
-      .post('/api/v1/probe')
+    const response = await post('/api/v1/probe')
       .set('Content-Type', 'application/json')
       .send('{"title":');
 
@@ -136,10 +137,7 @@ describe('error envelope and request logging', () => {
   });
 
   it('writes a JSON request log with requestId, method, path and status', async () => {
-    await http()
-      .post('/api/v1/probe?search=x')
-      .set('X-Request-Id', 'req-log')
-      .send({ title: 'ok' });
+    await post('/api/v1/probe?search=x').set('X-Request-Id', 'req-log').send({ title: 'ok' });
 
     const completed = testApp
       .logs()
@@ -153,8 +151,7 @@ describe('error envelope and request logging', () => {
   });
 
   it('never writes cookie, authorization or password values to the logs', async () => {
-    await http()
-      .post('/api/v1/probe/log-secrets')
+    await post('/api/v1/probe/log-secrets')
       .set('Cookie', 'access_token=cookie-secret-value; csrf_token=csrf-secret-value')
       .set('Authorization', 'Bearer bearer-secret-value')
       .send({ password: 'password-secret-value' });

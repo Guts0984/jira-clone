@@ -54,36 +54,36 @@ isolation; Testcontainers for Node docs.
 
 ## B-B · Identity (auth slice — stage 3)
 
-### B3 — Identity domain + persistence `[ ]`
+### B3 — Identity domain + persistence `[x]`
 **Depends on:** B2
 **Read first:** book ch. 1 (identity is a generic subdomain → proven libraries, no invention), ch. 6 (VOs, aggregates);
 OWASP Password Storage, Authentication cheat sheets.
 **Scope:**
-- [ ] Domain: `User` aggregate, `Email` VO (trim + lowercase normalization, format check), `PasswordPolicy`,
-  `RefreshSession` (family id, hashed token, expiresAt, revokedAt, replacedBy), domain errors.
-- [ ] Ports: `UserRepository`, `RefreshSessionRepository`, `PasswordHasher`, `TokenIssuer`, `Clock`, `LoginThrottle`.
-- [ ] Adapters: TypeORM entities + mappers + repositories; Argon2id hasher (OWASP params); migration for `users`,
+- [x] Domain: `User` aggregate, `Email` VO (trim + lowercase normalization, format check), `PasswordPolicy`,
+  `RefreshSession` (hashed refresh, expiresAt, endedAt + endReason, replacedBy; no family id: reuse ends all of the User's sessions, #47), domain errors.
+- [x] Ports: `UserRepository`, `RefreshSessionRepository`, `PasswordHasher`, `TokenIssuer`, `Clock`, `LoginThrottle`.
+- [x] Adapters: repositories with plain SQL + row→domain mapping (#84); Argon2id hasher (OWASP params); migration for `users`,
   `refresh_sessions`, throttle storage (P2) with unique normalized email; the same migration adds the FK
   `activity_logs.actor_id → users` (created without it in B2, #80).
-- [ ] Unit tests (VOs, session rotation rules) + integration tests (unique email race → one wins).
+- [x] Unit tests (VOs, session rotation rules) + integration tests (unique email race → one wins).
 **Done when:** tests green; dependency-cruiser green.
 **Review focus:** what is a VO vs entity here; where hashing happens.
 
-### B4 — Auth use cases + HTTP (cookies, rotation, CSRF, per-account throttle) `[ ]`
+### B4 — Auth use cases + HTTP (cookies, rotation, CSRF, per-account throttle) `[x]`
 **Depends on:** B3
 **Read first:** OWASP CSRF, Session Management, Authentication cheat sheets; NestJS guards; Express cookie options.
 **Scope:**
-- [ ] Use cases: Register, Login, Refresh (rotate; reuse of a revoked token → revoke whole family), Logout (revoke),
+- [x] Use cases: Register, Login, Refresh (rotate; reuse of an ended token → end all of the User's sessions, #47), Logout (revoke),
   GetMe.
-- [ ] Cookies: `access_token` (JWT ~15 min, HttpOnly, SameSite=Lax, Path=/, Secure in prod), `refresh_token` (opaque,
+- [x] Cookies: `access_token` (JWT ~15 min, HttpOnly, SameSite=Lax, Path=/, Secure in prod), `refresh_token` (opaque,
   HttpOnly, SameSite=Strict, Path=/api/v1/auth, Secure in prod), `csrf_token` (readable, signed — P5).
-- [ ] Guards: `JwtAuthGuard` (cookie), `CsrfGuard` on unsafe methods (header token vs HMAC + exact Origin +
+- [x] Guards: `JwtAuthGuard` (cookie), `CsrfGuard` on unsafe methods (header token vs HMAC + exact Origin +
   `Sec-Fetch-Site`), applied globally with `@Public()` opt-out for login/register/refresh (refresh still CSRF-checked
   via Origin + SameSite=Strict — document).
-- [ ] Per-account failed-login throttle (decision #6, P2): e.g. 10 failures / 15 min → temporary lock; same generic error
+- [x] Per-account failed-login throttle (decision #6, P2): 5 failures in a row → 1 min lock (#83, built in B3); same generic error
   for unknown email and wrong password; timing-safe dummy hash for unknown email.
-- [ ] Rate-limited endpoints return Nginx 429 envelope; app throttle returns 429 `LOGIN_TEMPORARILY_LOCKED`.
-- [ ] OpenAPI + contracts; e2e (Supertest): AC01 full flow incl. old refresh rejected after rotation; logout revokes;
+- [x] Rate-limited endpoints return Nginx 429 envelope; app throttle returns 429 `LOGIN_TEMPORARILY_LOCKED`.
+- [x] OpenAPI + contracts; e2e (Supertest): AC01 full flow incl. old refresh rejected after rotation; logout revokes;
   CSRF missing → 403; logs contain no tokens.
 **Done when:** AC01 e2e green.
 **Review focus:** rotation/reuse detection; CSRF model; no token in logs.

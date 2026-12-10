@@ -1,7 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { inject } from 'vitest';
-import { createDataSource } from '../platform/infrastructure/persistence/data-source.js';
-import { TypeOrmUnitOfWork } from '../platform/infrastructure/persistence/typeorm-unit-of-work.js';
+import { createDataSource } from '../src/platform/infrastructure/persistence/data-source.js';
+import { TypeOrmUnitOfWork } from '../src/platform/infrastructure/persistence/typeorm-unit-of-work.js';
 
 export type TestDatabase = {
   dataSource: DataSource;

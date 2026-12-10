@@ -2,7 +2,7 @@ node_modules/
 
 dist/
 .next/
-out/
+apps/web/out/
 next-env.d.ts
 *.tsbuildinfo
 

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { loadEnv } from './env.js';
 
-const valid = { DATABASE_URL: 'postgres://app:secret@postgres:5432/app' };
+const valid = {
+  DATABASE_URL: 'postgres://app:secret@postgres:5432/app',
+  APP_ORIGIN: 'http://localhost:8080',
+  JWT_SECRET: 'x'.repeat(32),
+  CSRF_SECRET: 'y'.repeat(32),
+};
 
 describe('loadEnv (api)', () => {
   it('applies defaults', () => {
@@ -11,6 +16,8 @@ describe('loadEnv (api)', () => {
       PORT: 3000,
       DB_POOL_SIZE: 10,
       LOG_LEVEL: 'info',
+      ACCESS_TOKEN_TTL_SECONDS: 900,
+      REFRESH_TOKEN_TTL_SECONDS: 604_800,
     });
   });
 
