@@ -59,3 +59,15 @@ Format:
 - Verified how: searched the assignment for every "choose / document / explain / justify" item and mapped each to an ADR or decision; re-ran diagram checks.
 - Corrected: found the lost-job gap in the queue design (Redis persistence not planned, outbox didn't cover jobs lost inside Redis) → #66.
 - Rejected and why: microservices (one team, distributed transactions); per-flow recovery sweeps (more code than one outbox re-send); event sourcing (ADR 0009).
+
+## I1 — Monorepo skeleton
+- Produced by AI: pnpm workspace (root scripts, configs, lockfile), `apps/api` (health endpoint), `apps/worker` (standalone context), `apps/web` (one page), `packages/backend-core` and `packages/contracts` placeholders, one test per package, ESLint/Prettier/TS configs, README, CLAUDE.md §6.
+- Verified how: re-read pnpm workspaces/docker/settings, Nest first steps/standalone/SWC recipe, Next.js installation and Vitest projects pages live; checked peer ranges with `npm view`; ran install → lint → typecheck → test → build in a clean copy with `--frozen-lockfile` (exit 0); started the built API and worker by hand.
+- Corrected: TypeScript 7 → 6.0.3 (lint tooling peers); Next ESLint rules were running on backend files → scoped to `apps/web`; test used `any`-typed `getHttpServer()` → typed `INestApplication<Server>`.
+- Rejected and why: ESLint 9 (end-of-life); Nest CLI/webpack build (more to explain than `tsc`); root Vitest projects config (packages should declare their own deps); allowing `@swc/core`'s install script (not needed).
+
+## I2 — Dockerfiles
+- Produced by AI: three multi-stage Dockerfiles (api, worker, web), the lab-only single-stage Dockerfile, `.dockerignore`, Next standalone config, `files` field in packages, README/CLAUDE.md commands.
+- Verified how: re-read Docker multi-stage and cache docs, pnpm docker/deploy docs, Next.js standalone docs and the with-docker example live; built all four images on Docker Desktop; ran them (health `200`, `healthy`, uid 1000 vs root in the naive one, `docker stop` 0.4 s exit 0); checked the api runtime image has no dev tools or sources; proved the install layer is cached after a source change; tested `pnpm deploy` with a workspace dependency in a scratch copy.
+- Corrected: a sed-generated worker Dockerfile had the `apps/api` manifest line replaced by a duplicate (found by diffing against api, fixed); first cache test was confounded by an earlier identical build and a regex that missed single-digit steps, redone with a unique change.
+- Rejected and why: alpine (musl and native modules), corepack (being removed from Node; pnpm docs recommend the pnpm image), a shared `deps` stage (harder to explain), whole-monorepo install per image (slower).

@@ -4,31 +4,31 @@ Skill: `infra-docker-nginx`. Production-like `docker compose up --build` must wo
 
 ---
 
-### I1 — Monorepo skeleton `[ ]`
+### I1 — Monorepo skeleton `[x]`
 **Depends on:** D5
 **Read first:** https://pnpm.io/workspaces , https://pnpm.io/docker , https://docs.nestjs.com/first-steps ,
 https://nextjs.org/docs/app/getting-started/installation , https://vitest.dev/guide/projects (workspace/projects config).
 **Scope:**
-- [ ] `pnpm-workspace.yaml`, root `package.json` scripts (`lint`, `typecheck`, `test`, `test:int`, `test:e2e`, `build`),
+- [x] `pnpm-workspace.yaml`, root `package.json` scripts (`lint`, `typecheck`, `test`, `test:int`, `test:e2e`, `build`),
   `packageManager` pinned, `.nvmrc`/`engines` (current Node LTS).
-- [ ] `tsconfig.base.json` (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` if workable), ESLint flat config,
+- [x] `tsconfig.base.json` (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` if workable), ESLint flat config,
   Prettier, `@typescript-eslint/no-explicit-any: error`.
-- [ ] Packages: `apps/api` (Nest, `/api/v1/health` only), `apps/worker` (Nest standalone context, logs "ready"),
+- [x] Packages: `apps/api` (Nest, `/api/v1/health` only), `apps/worker` (Nest standalone context, logs "ready"),
   `apps/web` (Next.js App Router, one page), `packages/backend-core` (empty public index), `packages/contracts` (placeholder).
-- [ ] Vitest wired per package; one trivial test each.
-- [ ] `.gitignore` (incl. `docs/books/` — the author's book copy is never committed), `.editorconfig`, `.env.example` (placeholders only), README skeleton (prerequisites + "how to run").
-- [ ] Update CLAUDE.md §6 Commands.
+- [x] Vitest wired per package; one trivial test each.
+- [x] `.gitignore` (incl. `docs/books/` — the author's book copy is never committed), `.editorconfig`, `.env.example` (placeholders only), README skeleton (prerequisites + "how to run").
+- [x] Update CLAUDE.md §6 Commands.
 **Done when:** `pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm build` pass from a clean clone.
 **Review focus:** versions chosen (list them in the note), TS strictness.
 
-### I2 — Dockerfiles `[ ]`
+### I2 — Dockerfiles `[~]`
 **Depends on:** I1
 **Read first:** docker multi-stage, build cache, pnpm docker guide, Next.js standalone output, Next with-docker example.
 **Scope:**
-- [ ] `infra/docker/api.Dockerfile`, `worker.Dockerfile`, `web.Dockerfile`: multi-stage, frozen lockfile, `pnpm deploy --prod`
+- [x] `infra/docker/api.Dockerfile`, `worker.Dockerfile`, `web.Dockerfile`: multi-stage, frozen lockfile, `pnpm deploy --prod`
   (api/worker), standalone (web) with `public` + `.next/static` copied, non-root user, exec-form CMD.
-- [ ] Root `.dockerignore`.
-- [ ] Also a deliberately naive `infra/docker/api.single-stage.Dockerfile` for lab 7 (marked "lab only").
+- [x] Root `.dockerignore`.
+- [x] Also a deliberately naive `infra/docker/api.single-stage.Dockerfile` for lab 7 (marked "lab only").
 **Done when:** `docker build` succeeds for all three; containers start and answer health; `docker run --user` shows non-root.
 **Review focus:** layer order & cache, what ends up in the runtime image.
 

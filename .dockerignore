@@ -1,0 +1,18 @@
+# Keep the build context small and free of secrets (https://docs.docker.com/build/concepts/context/#dockerignore-files)
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+**/next-env.d.ts
+
+.git
+.github
+.claude
+.env
+.env.*
+
+# Not needed to build any image
+docs
+infra
+*.md

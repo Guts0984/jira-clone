@@ -79,6 +79,9 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 68 | Outbox relay location | Relay runs in the **worker** (`FOR UPDATE SKIP LOCKED` polling) and delivers `MemberRemoved` and import jobs; the API never talks to Redis *(was P3)*. |
 | 69 | CSRF | Signed double-submit token (HMAC bound to the session) + exact `Origin` check + `Sec-Fetch-Site` check on unsafe methods *(was P5)*. |
 | 70 | Password hashing | Argon2id with OWASP minimum settings (19 MiB, t=2, p=1) *(was P6)*. |
+| 71 | Nest HTTP adapter | **Express** (`@nestjs/platform-express`, Nest 12 default; `trust proxy` for #5). Nest recommends `platform-node` from 12.3 (default in 13) — revisit on upgrade *(was P13, I1)*. |
+| 72 | TypeScript version | **TypeScript 6.0.x**, not 7: typescript-eslint and eslint-config-next accept only `<6.1` *(was P14, I1)*. |
+| 73 | Node.js version | **Node 24 LTS** (`.nvmrc`, `engines >=24`), the author's local version; Node 26 is newer LTS, every tool used supports 24 (I1). |
 
 ## Facts from current docs that change the assignment's wording
 

@@ -107,16 +107,21 @@ contradicts one, ask the user.
 
 ## 6. Commands
 
-Fill this section in as the commands are created (subpart I1 onwards).
+Node 24 (`.nvmrc`), pnpm pinned by `packageManager`. Root scripts run the same script in every package
+(`pnpm -r --if-present <script>`); one package: `pnpm --filter @app/<api|worker|web|backend-core|contracts> <script>`.
 
 ```
-pnpm install
-pnpm lint            # eslint + dependency-cruiser + steiger
-pnpm typecheck
-pnpm test            # unit
-pnpm test:int        # integration (Testcontainers)
-pnpm test:e2e        # API e2e (Supertest) + web e2e (Playwright)
-docker compose up --build
+pnpm install               # CI: pnpm install --frozen-lockfile
+pnpm lint                  # eslint + prettier --check (dependency-cruiser + steiger added in I6)
+pnpm format                # prettier --write
+pnpm typecheck             # tsc --noEmit per package (web: next typegen first)
+pnpm test                  # unit (Vitest, *.spec.ts next to the code)
+pnpm test:int              # integration (Testcontainers) — from B2
+pnpm test:e2e              # API e2e (Supertest) + web e2e (Playwright) — later
+pnpm build                 # tsc builds for api/worker/packages, next build for web
+pnpm --filter @app/api start   # node dist/main.js, GET /api/v1/health
+docker build -f infra/docker/<api|worker|web>.Dockerfile -t jira-<name> .   # context = repo root
+docker compose up --build  # from I3
 ```
 
 ## 7. Language

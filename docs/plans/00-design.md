@@ -135,7 +135,7 @@ versions), ch. 9 (outbox).
 
 ---
 
-### D5 — Architecture decision records (ADRs) `[~]`
+### D5 — Architecture decision records (ADRs) `[x]`
 
 **Depends on:** D0–D4
 **Produces:** `docs/adr/NNNN-title.md`, each with: context · options · decision · consequences (with book chapters).
