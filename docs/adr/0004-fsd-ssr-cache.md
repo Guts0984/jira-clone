@@ -29,6 +29,6 @@ hydration, filters that survive a reload, and no cache shared between users (AC0
 
 ## Consequences
 - + First paint has data; reload keeps filters.
-- + Steiger + lint can check the layer rules (AC14).
+- + Steiger + lint can check the layer rules (AC14). *Revised in F1 (#90): Steiger and index files removed; layer rules kept by review.*
 - − `_app`/`_pages` differ from the assignment's sample; this ADR is the justification.
 - − Server-only code must stay out of `index.ts`, or it leaks into client bundles.

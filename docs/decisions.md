@@ -97,6 +97,11 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 86 | Session cookies (final, B4) | `access_token` (JWT HS256 with `sub` + `sid`, 15 min), `refresh_token` (7 days, Path `/api/v1/auth`), `csrf_token` (readable, as long as the refresh). All SameSite=Lax (api.md §4; the plan's "Strict" for refresh was older), Secure in production. Lifetimes: `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_SECONDS`. Completes #65. |
 | 87 | Origin check | Every POST/PATCH/PUT/DELETE must carry `Origin` exactly equal to `APP_ORIGIN`; a missing `Origin` is rejected too (403 `CSRF_INVALID`), and `Sec-Fetch-Site: cross-site` is rejected. One global guard does Origin → @Public → access token → CSRF token. |
 | 88 | Logout | `POST /auth/logout` is public (no access token needed, Origin still checked): it ends the Session of the refresh cookie if any and always clears cookies. An access token stays valid until it expires (≤ 15 min). |
+| 89 | UI quality | The frontend must be eye-appealing and polished, not shadcn defaults: shadcn/ui components everywhere, brand theme (indigo primary, Geist font), page headers, icons, badges, skeletons, empty states, toasts; each screen checked in the browser at 360/768/1280 px. Required by the author (F1). |
+| 90 | Frontend imports | Chosen by the author in F1 (assignment §6 and AC14 edited to match): no `index.ts` files anywhere in `apps/web`, files are imported directly; Steiger, its fixtures and the ESLint public-API rule are removed. FSD layers/slices stay as folders; their rules are kept by review only. AC14 is shown with the backend fixtures. Server-only files use `import 'server-only'`. |
+| 91 | No shared/ folder | Chosen by the author in F1: the FSD shared layer's segments sit directly in `apps/web/src` (`api/`, `config/`, `ui/`, `lib/`); imports are `@/ui/button`, `@/config/routes`. Assignment §6 tree edited to match. |
+| 92 | SSR & expired access token (P10, final) | The server never refreshes. The server API client forwards only `access_token`; on 401 a Server Component renders without prefetched data and the browser client refreshes once and loads it. Chosen in F2. |
+| 93 | Web API client | `openapi-fetch` typed by `@app/contracts` `paths`. Browser: our own `fetch` passed to `createClient` adds `X-CSRF-Token` on unsafe methods and does a single-flight `/auth/refresh` on 401 + one retry; refresh failure → `queryClient.clear()` + `/login`. Server: `server-only` module, base URL `API_INTERNAL_URL` = backend origin (`http://backend:3000`), `redirect: 'error'`. `@app/contracts` exports its TS source for types (no build step for the web). Chosen in F2. |
 
 ## Facts from current docs that change the assignment's wording
 
@@ -111,4 +116,4 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | # | Topic | Proposal |
 |---|---|---|
 | P8 | Login UI placement | Login/register form lives in the `_pages/login` slice (FSD auth guide), not `features/auth-by-password`, unless it becomes reused. |
-| P10 | SSR & expired access token | SSR does not refresh tokens; if the server prefetch gets 401 it skips prefetch and the client refreshes. (Decide finally in F2.) |
+| P10 | SSR & expired access token | Final in #92. |

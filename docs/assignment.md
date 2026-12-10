@@ -170,22 +170,21 @@ apps/web/
       task/
       project/
       user/
-    shared/
-      api/
-      ui/
-      lib/
-      config/
+    api/                    # FSD shared layer — без папки shared/
+    ui/
+    lib/
+    config/
 ```
 
-- Напрям залежностей: app → views → widgets → features → entities → shared. Шари можуть пропускатися. Slices одного шару не імпортують одна одну; винятки для entities через explicit cross-reference лише за обґрунтуванням. Shared/App не мають звичайних business slices.
-- Segments: ui, model, api, lib, config за потреби; public API через index.ts, без deep imports з інших slices. Не створювати barrel files, що змішують server-only і client-only код; окремі entrypoints за потреби.
+- Напрям залежностей: app → views → widgets → features → entities → api/config/ui/lib (shared-шар, без папки shared/). Шари можуть пропускатися. Slices одного шару не імпортують одна одну; винятки для entities через explicit cross-reference лише за обґрунтуванням. api/config/ui/lib та App не мають звичайних business slices.
+- Segments: ui, model, api, lib, config за потреби; без index.ts файлів — модулі імпортуються напряму за шляхом файлу (наприклад `@/ui/button`). Server-only модулі позначаються `import 'server-only'`.
 - Next.js route files — тонкі composition entrypoints. Не дублювати бізнес-логіку в app router.
 - Server Components за замовчуванням; Client Components для інтерактивності. SSR prefetch + TanStack Query hydration хоча б для project details; QueryClient ізольований на server request. Не кешувати приватні дані між користувачами.
 - Server state — TanStack Query; filters/pagination — URL; forms — RHF; local UI — React state; Zustand тільки за потреби. Query keys включають projectId та filters; очищення приватного кешу при logout.
 - Optimistic update для зміни статусу: cancel queries, snapshot, update, rollback on error, invalidate після завершення. Обробка 409 з refetch та повідомленням.
 - Auth refresh: запобігти паралельним refresh-запитам у межах клієнта; не створювати нескінченні retry. SSR forwarding cookies лише до довіреного backend.
 - UI: login/register, projects list, project board/list, task details, members, CSV import progress, activity. Loading/error/empty states, доступність форм, responsive layout. Drag-and-drop optional.
-- FSD boundaries перевіряти ESLint/Steiger або еквівалентом.
+- FSD boundaries (напрямок шарів, без cross-imports між slices) дотримуються на code review; окремий FSD-лінтер не використовується.
 
 ## 7. Database
 
@@ -262,7 +261,7 @@ Unit: domain transitions, Value Objects, membership policy, use cases з fake po
 | AC11 | Worker restart/retry не дублює tasks; enqueue failure відновлюється |
 | AC12 | Container recreation зберігає DB і uploads; backup відновлюється |
 | AC13 | Fresh clone запускається за README, CI зелений |
-| AC14 | Architecture lint відхиляє заборонений import у domain/FSD |
+| AC14 | Architecture lint відхиляє заборонений import у domain |
 | AC15 | Archived project не допускає mutations; права перевіряються для nested resources |
 
 ## 11. Етапи та контрольні точки

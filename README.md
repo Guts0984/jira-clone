@@ -51,7 +51,7 @@ web `API_INTERNAL_URL`. Each app refuses to start when one is missing or invalid
 ## Checks
 
 ```sh
-pnpm lint        # ESLint + Prettier check + architecture rules (dependency-cruiser, Steiger)
+pnpm lint        # ESLint + Prettier check + architecture rules (dependency-cruiser)
 pnpm typecheck   # tsc in every package
 pnpm test        # unit tests (Vitest) in every package + architecture fixtures
 pnpm build       # build every package

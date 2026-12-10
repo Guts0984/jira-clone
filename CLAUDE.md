@@ -79,11 +79,14 @@ apps/web/app/          Next.js App Router routing only (thin re-exports)
 apps/web/proxy.ts      Next.js 16+ proxy (formerly middleware), only if needed
 apps/web/src/_app/     FSD app layer (providers, styles, api-routes)
 apps/web/src/_pages/   FSD pages layer
-apps/web/src/widgets | features | entities | shared
+apps/web/src/widgets | features | entities
+apps/web/src/api | config | ui | lib   the FSD "shared" layer, without a shared/ folder (decision #91)
 ```
 Imports go only to layers strictly below; no cross-imports between slices of one layer
-(entities may use `@x` sparingly); outside code uses only a slice's `index.ts`
-(`index.server.ts` for server-only code).
+(entities may use `@x` sparingly). **No `index.ts` files in `apps/web`**: import the file directly
+(`@/ui/button`, `@/_pages/login/ui/login-page`); server-only files `import 'server-only'`. No Steiger (decision #90).
+
+**UI quality is a requirement, not polish.** The frontend is the most visible part: every screen must look designed and eye-appealing, built from shadcn/ui components (Card, Button, Input, Dialog, Badge, DropdownMenu, Skeleton, Sonner…) with the project's brand theme, clear hierarchy, spacing and icons (lucide). No bare unstyled HTML, no raw default look. (decision #89)
 
 **Edge** = Nginx is the only public entrypoint: `/api/` → backend, everything else → Next.js;
 per-IP rate limiting on auth endpoints (see `infra-docker-nginx`).
@@ -113,7 +116,7 @@ Node 24 (`.nvmrc`), pnpm pinned by `packageManager`. Root scripts run the same s
 ```
 pnpm install               # CI: pnpm install --frozen-lockfile
 pnpm lint                  # eslint + prettier --check + lint:arch
-pnpm lint:arch             # dependency-cruiser (backend layers/contexts) + steiger (FSD, apps/web/src)
+pnpm lint:arch             # dependency-cruiser (backend layers/contexts)
 pnpm format                # prettier --write
 pnpm typecheck             # builds backend-core, then tsc --noEmit per package (web: next typegen first)
 pnpm test                  # unit (Vitest; backend-core: tests/ mirrors src/, helpers in test-setup; apps: *.spec.ts next to the code) + test:arch

@@ -12,7 +12,7 @@ Theory/citations: `references/nginx.md`, `references/docker-compose.md`. Re-fetc
 | service | image | public? | notes |
 |---|---|---|---|
 | `nginx` | nginx (stable, alpine) | **only public port** (80, optional 443) | `/api/` → backend, rest → frontend; rate limit auth by IP |
-| `frontend` | apps/web standalone | no | `API_INTERNAL_URL=http://backend:3000/api/v1` |
+| `frontend` | apps/web standalone | no | `API_INTERNAL_URL=http://backend:3000` |
 | `backend` | apps/api | no | scalable to 2 replicas (lab 8) — no `container_name`, no host ports |
 | `worker` | apps/worker | no | `stop_grace_period` ≥ longest batch |
 | `migrate` | apps/api image, different command | no | one-shot `migration:run`; others `depends_on: service_completed_successfully` |
@@ -90,7 +90,7 @@ auth mutation endpoints.
 
 ## CI (GitHub Actions)
 
-Jobs: `install` (pnpm cache, `pnpm install --frozen-lockfile`) → `lint` (eslint, dependency-cruiser, steiger) →
+Jobs: `install` (pnpm cache, `pnpm install --frozen-lockfile`) → `lint` (eslint, dependency-cruiser) →
 `typecheck` → `test-unit` → `test-integration` (Testcontainers; Docker is available on ubuntu runners) →
 `e2e` (compose up, Supertest + Playwright) → `build-images` (buildx with cache). Migrations up/down/up check runs in
 integration. No paid services, no deploy (decision #11).

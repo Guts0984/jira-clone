@@ -1,32 +1,32 @@
 # Part F — Frontend (Next.js App Router + FSD)
 
-Skill: `frontend-fsd-nextjs`. Slice names, UI labels and messages use the terms from `docs/ubiquitous-language.md`. Each subpart keeps Steiger + ESLint boundaries green, uses only generated contract types,
-and has loading / error / empty states for what it adds. Playwright tests are added with the flow they cover.
+Skill: `frontend-fsd-nextjs`. Slice names, UI labels and messages use the terms from `docs/ubiquitous-language.md`. Each subpart keeps ESLint green (no `index.ts` files, no Steiger — decision #90), uses only generated contract types,
+and has loading / error / empty states for what it adds. Every screen must look designed and eye-appealing, built from shadcn/ui components with the brand theme — not raw defaults (decision #89). Playwright tests are added with the flow they cover.
 
 ---
 
-### F1 — FSD skeleton, providers, shared UI `[ ]`
+### F1 — FSD skeleton, providers, shared UI `[x]`
 **Depends on:** B4 (first slice is auth), I6
 **Read first:** FSD overview, layers, slices-segments, public-api, with-nextjs; TanStack advanced-ssr; shadcn/ui install
 docs for Next.js; Next.js server & client components; Next.js proxy.
 **Scope:**
-- [ ] `app/` (routing only), `src/_app` (Providers with `getQueryClient` pattern, global styles), `src/shared/{api,ui,lib,config,routes}`.
-- [ ] shadcn/ui init into `shared/ui` (one folder + index per component); Tailwind setup per shadcn docs.
-- [ ] `shared/config`: zod-validated env split into public (build-time `NEXT_PUBLIC_*`) and server runtime (`API_INTERNAL_URL`).
-- [ ] Path alias `@/` → `src/`; `index.server.ts` convention documented in `apps/web/README.md`.
-- [ ] Base layouts: `(auth)` and `(dashboard)` route groups; root error/not-found pages.
-**Done when:** web builds in Docker, Steiger passes, page renders through Nginx.
-**Review focus:** layer placement; that nothing server-only is reachable from a client `index.ts`.
+- [x] `app/` (routing only), `src/_app` (Providers with `getQueryClient` pattern, global styles), `src/{api,ui,lib,config}` (no `shared/` folder, #91).
+- [x] shadcn/ui into `src/ui` (one file per component, no index — #90); Tailwind setup per shadcn docs.
+- [x] `src/config`: zod-validated env split into public (build-time `NEXT_PUBLIC_*`) and server runtime (`API_INTERNAL_URL`).
+- [x] Path alias `@/` → `src/`; direct file imports, no `index.ts` (decision #90).
+- [x] Base layouts: `(auth)` and `(dashboard)` route groups; root error/not-found pages.
+**Done when:** web builds in Docker, lint passes, page renders through Nginx.
+**Review focus:** layer placement; that server-only files carry `import 'server-only'`.
 
-### F2 — API client, auth refresh, server client `[ ]`
+### F2 — API client, auth refresh, server client `[x]`
 **Depends on:** F1
 **Read first:** FSD auth example; Next.js `cookies()` and data-security guide; OWASP CSRF (client side).
 **Scope:**
-- [ ] `shared/api`: typed fetch wrapper over generated contracts (openapi-fetch or own), `ApiError` from the envelope.
-- [ ] Browser: `credentials: 'include'`, CSRF header on unsafe methods, **single-flight refresh** on 401 then one retry,
+- [x] `src/api`: typed fetch wrapper over generated contracts (openapi-fetch or own), `ApiError` from the envelope.
+- [x] Browser: `credentials: 'include'`, CSRF header on unsafe methods, **single-flight refresh** on 401 then one retry,
   failure → `queryClient.clear()` + redirect to `/login`; no infinite loops (unit tests with mocked fetch: 5 parallel 401s → 1 refresh).
-- [ ] Server (`index.server.ts`, `server-only`): `API_INTERNAL_URL`, forwards only auth cookies, never to other hosts.
-- [ ] Finalize P10 (SSR + expired access token) with the user, then implement it.
+- [x] Server (a file with `import 'server-only'`): `API_INTERNAL_URL`, forwards only auth cookies, never to other hosts.
+- [x] Finalize P10 (SSR + expired access token) with the user, then implement it. → #92: client refreshes.
 **Done when:** unit tests green.
 **Review focus:** refresh concurrency; cookie forwarding scope.
 

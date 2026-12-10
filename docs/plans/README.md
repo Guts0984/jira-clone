@@ -35,7 +35,7 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 9. [x] I3 Compose (prod-like + dev)
 10. [x] I4 Nginx edge + per-IP auth rate limit
 11. [x] I5 CI skeleton
-12. [x] I6 Architecture lint (dependency-cruiser + Steiger)
+12. [x] I6 Architecture lint (dependency-cruiser; Steiger removed in F1, #90)
 13. [x] B1 API bootstrap (config, logs, errors, OpenAPI, health)
 14. [x] B2 Persistence foundation (migrations, UoW, domain events → activity/outbox, Testcontainers, seed runner) ◆
 
@@ -44,8 +44,8 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 *Slice: Auth*
 15. [x] B3 Identity domain + persistence
 16. [x] B4 Auth use cases + HTTP (cookies, rotation, CSRF, account throttle)
-17. [ ] F1 FSD skeleton, providers, shared UI
-18. [ ] F2 API client, single-flight refresh, server client
+17. [x] F1 FSD skeleton, providers, shared UI
+18. [x] F2 API client, single-flight refresh, server client
 19. [ ] F3 Auth screens & session
 
 *Slice: Projects & members*

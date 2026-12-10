@@ -9,15 +9,6 @@ import webPackage from './apps/web/package.json' with { type: 'json' };
 const WEB_FILES = ['apps/web/**/*.{ts,tsx}'];
 const ARCH_FIXTURES = 'tools/arch-fixtures/';
 
-const fsdPublicApiOnly = {
-  patterns: [
-    {
-      regex: '^@/(_pages|widgets|features|entities)/[^/]+/(?!@x/|index\\.server$).+',
-      message: 'Import another slice only through its public API: @/<layer>/<slice> (FSD).',
-    },
-  ],
-};
-
 const onlyWeb = (config) =>
   Object.keys(config).every((key) => key === 'ignores' || key === 'name')
     ? config
@@ -60,10 +51,6 @@ export default defineConfig(
       next: { rootDir: 'apps/web/' },
       react: { version: webPackage.dependencies.react },
     },
-  },
-  {
-    files: [...WEB_FILES, `${ARCH_FIXTURES}web/**/*.{ts,tsx}`],
-    rules: { 'no-restricted-imports': ['error', fsdPublicApiOnly] },
   },
 
   {

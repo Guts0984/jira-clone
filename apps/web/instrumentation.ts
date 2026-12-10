@@ -1,6 +1,6 @@
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const { loadServerEnv } = await import('./src/shared/config');
+    const { loadServerEnv } = await import('./src/config/env');
     try {
       loadServerEnv();
     } catch (error) {

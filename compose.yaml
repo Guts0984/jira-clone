@@ -32,7 +32,7 @@ services:
       target: runtime
     image: jira-clone/web
     environment:
-      API_INTERNAL_URL: http://backend:3000/api/v1
+      API_INTERNAL_URL: http://backend:3000
     networks: [edge]
     depends_on:
       backend:

@@ -9,8 +9,6 @@ failures=0
 run() {
   case "$1" in
     depcruise) pnpm exec depcruise "$2" --config .dependency-cruiser.cjs --output-type err ;;
-    steiger) pnpm exec steiger "$2/src" ;;
-    eslint) pnpm exec eslint --no-ignore "$2" ;;
   esac
 }
 
@@ -39,16 +37,6 @@ expect_clean() {
   fi
 }
 
-expect_absent() {
-  local tool="$1" fixture="$2" rule="$3" output
-  output="$(run "$tool" "$FIXTURES/$fixture" 2>&1)"
-  if [[ "$output" != *"$rule"* ]]; then
-    echo "PASS  $fixture -> no $rule"
-  else
-    echo "FAIL  $fixture: $rule reported"
-    failures=$((failures + 1))
-  fi
-}
 
 expect_violation depcruise backend/domain-imports-typeorm domain-is-plain-typescript
 expect_violation depcruise backend/domain-imports-infrastructure domain-is-plain-typescript
@@ -63,12 +51,6 @@ expect_violation depcruise backend/context-deep-import context-only-via-public-a
 expect_violation depcruise backend/platform-imports-context platform-no-contexts
 expect_violation depcruise backend/cycle no-circular
 expect_clean depcruise backend/allowed
-
-expect_violation steiger web/feature-cross-import 'Forbidden cross-import from slice'
-expect_violation steiger web/layer-violation 'Forbidden import from higher layer'
-expect_violation steiger web/public-api-sidestep 'Forbidden sidestep of public API'
-expect_violation eslint web/alias-deep-import.ts no-restricted-imports
-expect_absent steiger web/renamed-layers fsd/typo-in-layer-name
 
 if ((failures > 0)); then
   echo "$failures architecture check(s) did not behave as expected"

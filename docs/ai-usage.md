@@ -122,3 +122,14 @@ Format:
 - Verified: lint, typecheck, unit tests, `pnpm test:int` (AC01 green against real PostgreSQL), Docker stack through Nginx with curl (register → me → refresh → logout, cross-origin 403), logs scanned for secrets, rate-limit script.
 - Corrected: `migrate`/`seed` failed in Docker because they loaded the full API env; they now load only `DATABASE_URL`. Register test used an email with spaces, which the DTO's `@IsEmail` rejects.
 - Rejected: refresh cookie SameSite=Strict from the plan (api.md/ADR 0006 say Lax, #86); separate auth and CSRF guards (one guard keeps the order explicit).
+
+## F1 — FSD skeleton, providers, shared UI
+- Produced by AI: web skeleton (layers, layouts, pages), Tailwind v4 + shadcn setup, brand theme, QueryClient provider, decision #89.
+- Verified: lint (incl. Steiger), typecheck, next build, Docker prod build through Nginx, dev hot reload.
+- Corrected: the shadcn CLI added the `cn` package — first removed by mistake, then confirmed as shadcn's official package and kept;
+  `providers` segment renamed after a Steiger error; default neutral look replaced by a brand theme at the author's request.
+
+## F2 — API client, auth refresh, server client
+- Produced by AI: `src/api/{api-error,browser-fetch,browser-client,server-client}.ts`, refresh unit tests, decisions #92–93.
+- Verified: unit tests (5 parallel 401s → 1 refresh), lint, typecheck, next build; openapi-fetch source checked for how it calls `fetch`.
+- Not yet verified against the live API (no caller before F3/F4).

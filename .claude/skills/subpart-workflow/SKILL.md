@@ -26,7 +26,7 @@ Each plan subpart ends with a hard stop for the user's code review. Changes stay
    `learning-ddd-khononov.md` (and in `docs/books/learning-ddd.pdf` if the author placed the book there).
    Use names from `docs/ubiquitous-language.md`; if a needed term is missing, ask before inventing one.
 3. Check installed package versions (`pnpm list <pkg>`) and read the docs for that version when the API
-   is version-sensitive (Next.js, TanStack Query, NestJS, TypeORM, BullMQ, Steiger).
+   is version-sensitive (Next.js, TanStack Query, NestJS, TypeORM, BullMQ).
 4. If the docs disagree with the plan or with `docs/assignment.md`, stop and ask the user with options.
    Record the answer in `docs/decisions.md` (one short line, newest at the bottom of its section).
 

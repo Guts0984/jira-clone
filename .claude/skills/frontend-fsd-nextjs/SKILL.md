@@ -23,25 +23,23 @@ apps/web/
     widgets/                   # big reusable blocks (project-sidebar, task-board) — only if reused or page has several big blocks
     features/                  # user interactions reused across pages (change-task-status, create-task, import-tasks …)
     entities/                  # task, project, user, member, comment, attachment, activity, import
-    shared/                    # api (client + generated contracts), ui (shadcn), lib/<topic>, config, routes
+    api/ config/ ui/ lib/      # the FSD shared layer, directly in src (no shared/ folder, decision #91)
 ```
 
 ## Rules
 
-1. **Imports only go down**: `_app → _pages → widgets → features → entities → shared`. Skipping layers is allowed.
+1. **Imports only go down**: `_app → _pages → widgets → features → entities → api/config/ui/lib`. Skipping layers is allowed.
 2. **No cross-imports between slices of the same layer.** Entities may reference each other only through `@x`
    (`entities/task/@x/project.ts`), sparingly, with a comment why.
-3. **Public API**: other slices import only from a slice's `index.ts`; server-only code (Server Components that fetch,
-   `server-only` modules) is exported from `index.server.ts` so client bundles never pull it in.
-   No `export *`. No index files inside segments. In `shared/ui` and `shared/lib` give each component/lib its own index.
-   Inside a slice use relative imports; across slices use the `@/` alias.
-4. **Segments by purpose**: `ui`, `model`, `api`, `lib`, `config` (+ `routes`, `i18n` in shared). Never `components`,
+3. **No `index.ts` files (decision #90)**: import the file directly, e.g. `@/ui/button`, `@/_pages/login/ui/login-page`.
+   Server-only files start with `import 'server-only'`.
+4. **Segments by purpose**: `ui`, `model`, `api`, `lib`, `config` (top-level `src/api|config|ui|lib` hold what FSD calls shared). Never `components`,
    `hooks`, `types`, `utils`, `helpers`.
 5. **Names from the ubiquitous language** (`docs/ubiquitous-language.md`): slices, components, UI labels and messages use
    the same terms as the backend (Task, Member, Archive …) — no synonyms like "ticket" or "collaborator".
 6. **Not everything is a feature.** Put UI in the page slice until it is reused. Optimize for a newcomer finding the key
    interactions fast.
-7. `shared` has no business logic (business-themed visuals are fine). `_app` and `shared` have segments, no slices.
+7. `src/api|config|ui|lib` (FSD shared) have no business logic (business-themed visuals are fine) and no slices.
 8. Route files in `app/` are thin re-exports (component + `metadata`/`generateMetadata`). No logic there.
 9. **Server Components by default**; `'use client'` only on interactive leaves.
 
@@ -67,25 +65,33 @@ apps/web/
   invalidate (return the promise). AC08.
 - **Import progress**: `refetchInterval: (q) => isTerminal(q.state.data?.status) ? false : 1500`.
 
-## API client (`shared/api`)
+## API client (`src/api`)
 
 - Types come from `packages/contracts` (generated from the backend OpenAPI). Never import backend code.
 - Browser client: base URL `/api/v1` (same origin via Nginx), `credentials: 'include'`, adds `X-CSRF-Token` from the
   readable csrf cookie on unsafe methods, parses the error envelope into a typed `ApiError { code, message, requestId, details }`.
 - **Refresh**: on 401 call `/auth/refresh` **once**, shared by all concurrent requests (single in-flight promise), then
   retry the original request once. If refresh fails → clear cache, go to `/login`. Never loop.
-- Server client (`index.server.ts`, `import 'server-only'`): base URL from runtime env `API_INTERNAL_URL`
-  (e.g. `http://backend:3000/api/v1`), forwards only the auth cookies from `next/headers` `cookies()`, only to that URL.
+- Server client (`src/api/server-client.ts`, `import 'server-only'`): base URL from runtime env `API_INTERNAL_URL` (backend origin; paths carry `/api/v1`)
+  (e.g. `http://backend:3000`), forwards only the `access_token` cookie from `next/headers` `cookies()`, only to that URL.
 - Env: `NEXT_PUBLIC_*` is inlined at build time — don't put runtime-varying values there. `API_INTERNAL_URL` is runtime.
 
 ## UI
 
-shadcn/ui components live in `shared/ui/<component>`. Every async view has loading, error (with requestId), and empty states.
+**Look and feel is part of "done" (decision #89).** The user cares most about the frontend:
+- Build every screen from shadcn/ui components; add the ones a screen needs (`shadcn add …`, then move into
+  `src/ui/<name>.tsx`, where the CLI puts it — no folder, no index). Never hand-roll what shadcn has (inputs, dialogs, menus, badges, skeletons, toasts).
+- Use the brand theme in `src/_app/styles/globals.css` (indigo primary, Geist font), not shadcn's neutral defaults.
+- Designed screens: page header (title + description + primary action), cards with spacing, lucide icons,
+  status/priority as colored Badges, Skeletons for loading, friendly empty states with an icon and a call to action,
+  toasts (Sonner) for mutation results, hover/focus states, dark-mode-safe colors.
+- Check each screen in the browser (dev stack) at 360 / 768 / 1280 px before calling a subpart done.
+
+shadcn/ui components live in `src/ui/<component>.tsx`. Every async view has loading, error (with requestId), and empty states.
 Forms: labels, `aria-invalid`, error text linked via `aria-describedby`, keyboard-only usable. Responsive down to ~360px.
 Drag-and-drop board (decision #11) reuses the change-task-status mutation — no second code path.
 
 ## Enforcement
 
-Steiger (`steiger ./src` with `@feature-sliced/steiger-plugin`) + ESLint import boundaries in CI. Configure Steiger for
-the `_app`/`_pages` names (check its docs/config options for renamed layers; if unsupported, ask the user).
-A fixture with a forbidden cross-import proves the lint fails (AC14).
+None for the frontend (decision #90: Steiger and the ESLint public-API rule were removed at the author's request).
+Layer direction and no cross-slice imports are kept by review. AC14 is covered by the backend fixtures only.
