@@ -1,0 +1,90 @@
+# Decisions & deviations
+
+Short list of every choice made with the author. Newest at the bottom of each section.
+Formal reasoning lives in `docs/adr/`; this file is the quick human-readable index.
+Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
+`.claude/skills/backend-hexagonal-ddd/references/learning-ddd-khononov.md`.
+
+## Decided by the author (2026-12-09)
+
+| # | Topic | Decision |
+|---|---|---|
+| 1 | Review flow | Claude Code stops after **every subpart**. Changes are left **uncommitted**; the author reviews and commits. |
+| 2 | Claude's role | Implements the subpart **and explains it** (`docs/review-notes/<ID>.md`: what, why, sources, how to change without AI, defense questions). |
+| 3 | Order | **Feature by feature** (backend slice → its UI → review), following the mentor's 6 stages. Plans are still grouped by part. |
+| 4 | Docs | Reference articles distilled into skill notes now **and** re-read live before each subpart. |
+| 5 | Nginx rate limit | Per client IP (`$binary_remote_addr`), **auth endpoints only** (login, register, refresh). Nginx is the edge: client `X-Forwarded-For` is ignored/overwritten. |
+| 6 | App-level limit | Backend also throttles **failed logins per account** (one account attacked from many IPs). |
+| 7 | Limit values | Sensible defaults, configurable via env (`NGINX_AUTH_RATE`, `NGINX_AUTH_BURST`); 429 returns the API JSON error envelope. |
+| 8 | Removing a member | Their tasks get **unassigned eventually**: `MemberRemoved` event → outbox → worker policy unassigns each task in its own transaction (with activity entries). *Revised: was "same transaction"; changed to follow the book's one-aggregate-per-transaction rule.* |
+| 9 | 403 vs 404 | Non-member → **404** (existence hidden). Member without the needed role → **403**. |
+| 10 | Import reliability | **Transactional outbox** (import + outbox row in one DB transaction, relay pushes to BullMQ). |
+| 11 | Optional features | **Drag-and-drop board: yes.** Ownership transfer: no. Cloud deploy: no. |
+| 12 | FSD layer names | Use the **official FSD Next.js guide**: `src/_app` and `src/_pages` (assignment's sample used `app`/`views`; the guide renames both FSD layers to `_app`/`_pages`). *Wording fixed in D2: the guide doesn't mention `views`.* |
+| 13 | Contracts | `packages/contracts` is **generated from the backend OpenAPI**; CI fails if it is stale. |
+| 14 | Tests | **Vitest** (+ Testcontainers for real PostgreSQL/Redis, Supertest, Playwright). |
+| 15 | Language | All docs/plans/notes in **English**. |
+| 16 | Business-logic pattern | **As the assignment says**: domain model + ports & adapters in **every** backend module. The book would use simpler transaction scripts for supporting parts (comments, attachments, activity); ADR 0008 records this so it can be discussed at the defense. |
+| 17 | Activity / audit log | Aggregates **record domain events**; the persistence layer writes them to `activity_logs` in the **same transaction** automatically (can't be forgotten). Full event sourcing was considered and not chosen (ADR 0009). |
+| 18 | Bounded contexts | **As the assignment says**: Identity, Project Management, Imports. *(The author wasn't sure; this is the assignment default. The book would start wider — Imports as a module of Project Management. Revisit at the D-stage review after event storming.)* |
+| 19 | Import batches | **Batches of ~500 new tasks per transaction** — a documented exception to one-aggregate-per-transaction (new tasks have no concurrent writers). |
+| 20 | Event storming | Add a written **event storming** step (D0) at the start of design: Claude drafts, the author corrects. |
+| 21 | Unassign policy guard | Member-removed policy unassigns a task only if the person is **still not a member** and **still its assignee** (PP2). |
+| 22 | Unassign policy vs concurrent edit | Policy re-reads the task and retries on version conflict; never overwrites a newer assignee (PP3). |
+| 23 | Unarchive | **Not supported**: archiving a project is final (PP4). |
+| 24 | Admin vs Admin | An Admin manages only Members and Viewers; only the Owner changes or removes Admins (PP5). |
+| 25 | Owner's own role | Owner can't change their own role: always exactly one Owner (PP6). |
+| 26 | Leaving a project | Members can't leave on their own; only Owner/Admin remove members (PP7). |
+| 27 | Deleting a task | Same roles as editing: Owner, Admin, Member (PP8). |
+| 28 | Viewer as assignee | **Allowed**: any project member may be the assignee; a role change to Viewer keeps assignments (PP9). |
+| 29 | Bad CSV file | Size, type, header and encoding are checked at request (rejected, no import created); row errors are reported during processing (PP11). |
+| 30 | Activity for imports | One *Task Created* activity entry per imported task, tagged with the import; the view may group them (PP12). |
+| 31 | Orphan files | Remove the stored file if saving its details fails + scheduled orphan cleanup (PP14, W6). |
+| 32 | Deleted task's comments/files | Hidden together with the soft-deleted task; no separate events (PP15). |
+| 33 | Add member by email | Accepted that it reveals whether an email is registered (only Owner/Admin can try); register/log in reveal nothing (PP17). |
+| 34 | Import vs revoked rights | Before each batch the import process re-checks the requester's role and project state; if rights are gone or the project is archived → import `FAILED` with a reason; already-imported tasks stay. *(was P7; PP13)* |
+| 35 | Isolation level | READ COMMITTED + version check inside the UPDATE + `FOR SHARE` read lock on the actor's membership. *(was P9; PP16)* |
+| 36 | Removal window | Accepted: until the unassign policy runs, a task may briefly show a removed member as assignee (Q1, confirms #8). |
+| 37 | Imports context | Stays a **separate bounded context** as in #18, confirmed after event storming (Q2). The book's "start wide" option is noted in `docs/event-storming.md` §5. |
+| 38 | Status event name | One *Task Status Changed* event (from → to), not one event per transition (Q3). |
+| 39 | Project details | Owner **and Admin** may change project name/description; archiving stays Owner-only (Q5). |
+| 40 | Glossary wording | "member" = person in a project, "**Member role**" = the role; **Activity** (not audit log/history); comment **Author**, attachment **Uploader**; **Log in / Log out** (not sign in). |
+| 41 | Subdomain types | Core: task workflow, project membership & access. Supporting: bulk import, comments, attachments, activity feed. Generic: identity/auth, file storage, rate limiting, queue (confirm in D1). Bulk import = **supporting**. *(was P11)* |
+| 42 | Default priority | No priority given (form or empty CSV cell) → **Medium**; CSV priority is case-insensitive (O1). |
+| 43 | Past due date | Allowed: a task can be overdue (O2). |
+| 44 | Title spaces | Titles are trimmed; a title of only spaces is invalid (O3). |
+| 45 | CSV header | Exactly `title,description,priority` in that order; blank lines ignored and not counted (O4). |
+| 46 | Display name | A User gives a **display name** at registration; the members list shows name + email (O5). |
+| 47 | Refresh reuse | Reusing a refresh ends **all** the User's sessions at once — documented exception to one-aggregate-per-change (O6). |
+| 48 | Same-status move | Moving a task to the status it already has is rejected as "transition not allowed" (O7). |
+| 49 | Project aggregate | Members live **inside** the Project aggregate; no separate `owner_id`; owner = member with role OWNER, also guarded by a partial unique index *(was P1)*. |
+| 50 | Outbox events | *Member Removed* and *Import Requested* go through the outbox for reliable follow-up in the worker; **no event crosses a context boundary today**. A future cross-context event gets its own public name *(was P4, reworded in D1)*. |
+| 51 | Context map | Identity = open-host service (`UserDirectory`: find by email, display names) → Project Management via anticorruption layer; Imports conformist to Project Management *(was P12)*. |
+| 52 | Login throttle | Failed logins counted **per normalised email** in a PostgreSQL table `login_throttle` (no FK to users), so unknown emails are throttled too and the lock reveals nothing; works when Redis is down. Temporary lock *(was P2)*. |
+| 53 | Task search | "Contains" search (ILIKE) on **title and description**, trigram GIN indexes (`pg_trgm`). |
+| 54 | Comment length | 1–2000 characters, blank rejected. |
+| 55 | Project name | 1–100 characters, trimmed (E1). |
+| 56 | Project description | Up to 5000 characters, like a task description (E2). |
+| 57 | Display name | 1–100 characters, trimmed (E3). |
+| 58 | Attachment file name | Up to 255 characters; shown as given, never used as the name on disk (E4). |
+| 59 | Register logs in | `POST /auth/register` returns 201 **and** starts a session (cookies set). |
+| 60 | Import report | Failed rows are returned **paged inside** `GET /imports/:importId` (`page`, `limit ≤ 100`); no extra endpoint. |
+| 61 | 403 vs 409 | 403 = the caller's role can't; 409 = nobody can right now (archived, bad transition, stale version, Owner). Removing or changing the Owner → **409 `OWNER_PROTECTED` for everyone**. |
+
+## Facts from current docs that change the assignment's wording
+
+| # | Topic | Note |
+|---|---|---|
+| F1 | Next.js middleware | Next.js 16 renamed `middleware.ts` → **`proxy.ts`**. Used only for an optimistic redirect; backend is the authority. |
+| F2 | Nginx rate variables | Open-source Nginx can't use variables in `rate=` → values are injected at container start via the image's template/envsubst mechanism. |
+| F3 | Clean vs Hexagonal | Per the book (ch. 8) they are the **same pattern** (ports & adapters) with different names; DDD is the methodology, not a third architecture. |
+
+## Proposed by Claude — confirm during review (move to the first table when accepted)
+
+| # | Topic | Proposal |
+|---|---|---|
+| P3 | Outbox relay location | Relay runs in the **worker** process (`FOR UPDATE SKIP LOCKED` polling) and delivers both integration events (`MemberRemoved`) and import jobs. The API never talks to Redis. |
+| P5 | CSRF | Signed double-submit token (HMAC bound to session) + exact Origin check + `Sec-Fetch-Site` check on unsafe methods. |
+| P6 | Password hashing | Argon2id, OWASP minimum params (19 MiB, t=2, p=1). |
+| P8 | Login UI placement | Login/register form lives in the `_pages/login` slice (FSD auth guide), not `features/auth-by-password`, unless it becomes reused. |
+| P10 | SSR & expired access token | SSR does not refresh tokens; if the server prefetch gets 401 it skips prefetch and the client refreshes. (Decide finally in F2.) |

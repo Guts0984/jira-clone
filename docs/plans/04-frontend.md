@@ -1,0 +1,100 @@
+# Part F — Frontend (Next.js App Router + FSD)
+
+Skill: `frontend-fsd-nextjs`. Slice names, UI labels and messages use the terms from `docs/ubiquitous-language.md`. Each subpart keeps Steiger + ESLint boundaries green, uses only generated contract types,
+and has loading / error / empty states for what it adds. Playwright tests are added with the flow they cover.
+
+---
+
+### F1 — FSD skeleton, providers, shared UI `[ ]`
+**Depends on:** B4 (first slice is auth), I6
+**Read first:** FSD overview, layers, slices-segments, public-api, with-nextjs; TanStack advanced-ssr; shadcn/ui install
+docs for Next.js; Next.js server & client components; Next.js proxy.
+**Scope:**
+- [ ] `app/` (routing only), `src/_app` (Providers with `getQueryClient` pattern, global styles), `src/shared/{api,ui,lib,config,routes}`.
+- [ ] shadcn/ui init into `shared/ui` (one folder + index per component); Tailwind setup per shadcn docs.
+- [ ] `shared/config`: zod-validated env split into public (build-time `NEXT_PUBLIC_*`) and server runtime (`API_INTERNAL_URL`).
+- [ ] Path alias `@/` → `src/`; `index.server.ts` convention documented in `apps/web/README.md`.
+- [ ] Base layouts: `(auth)` and `(dashboard)` route groups; root error/not-found pages.
+**Done when:** web builds in Docker, Steiger passes, page renders through Nginx.
+**Review focus:** layer placement; that nothing server-only is reachable from a client `index.ts`.
+
+### F2 — API client, auth refresh, server client `[ ]`
+**Depends on:** F1
+**Read first:** FSD auth example; Next.js `cookies()` and data-security guide; OWASP CSRF (client side).
+**Scope:**
+- [ ] `shared/api`: typed fetch wrapper over generated contracts (openapi-fetch or own), `ApiError` from the envelope.
+- [ ] Browser: `credentials: 'include'`, CSRF header on unsafe methods, **single-flight refresh** on 401 then one retry,
+  failure → `queryClient.clear()` + redirect to `/login`; no infinite loops (unit tests with mocked fetch: 5 parallel 401s → 1 refresh).
+- [ ] Server (`index.server.ts`, `server-only`): `API_INTERNAL_URL`, forwards only auth cookies, never to other hosts.
+- [ ] Finalize P10 (SSR + expired access token) with the user, then implement it.
+**Done when:** unit tests green.
+**Review focus:** refresh concurrency; cookie forwarding scope.
+
+### F3 — Auth screens & session `[ ]`
+**Depends on:** F2
+**Scope:**
+- [ ] `_pages/login` slice (login + register screens, RHF + Zod, a11y) — P8; `entities/user` (`me` query, user card UI).
+- [ ] Logout (header widget or `features/logout` if reused) → server logout → `queryClient.clear()` → `/login`.
+- [ ] `proxy.ts`: no access cookie → redirect protected routes to `/login` (optimistic only); matcher excludes `/api`,
+  `_next/*`, assets.
+- [ ] Display 429 (Nginx rate limit / account lock) messages nicely.
+- [ ] Playwright: register → login → see projects page → logout → back button doesn't show private data.
+**Done when:** Playwright auth flow green against compose.
+
+### F4 — Projects list, create/edit/archive, project shell `[ ]`
+**Depends on:** F3, B6
+**Scope:**
+- [ ] `entities/project` (query keys, queries, card UI), `_pages/projects` list (pagination in URL), create-project form,
+  `_pages/project-details` shell with sidebar (widget only if reused across project pages), edit + archive (Owner only;
+  archived banner, mutations hidden/disabled — backend still authoritative).
+**Done when:** UI flows work; viewer sees read-only UI.
+
+### F5 — Task list/board with SSR hydration & URL filters `[ ]`
+**Depends on:** F4, B9
+**Read first:** TanStack advanced-ssr, query-keys; Next.js searchParams.
+**Scope:**
+- [ ] `entities/task` (keys incl. projectId + filters, list/detail queries, task card/row UI).
+- [ ] Project details page: Server Component prefetches project + first task page with the server client into a
+  per-request QueryClient → `HydrationBoundary`; client list uses the same keys.
+- [ ] Filters/search/sort/pagination stored in URL; board view (columns by status) + list view.
+- [ ] Playwright AC07: set filters → reload → same filters & results; user A then user B in same browser context/server →
+  B never sees A's data (SSR cache isolation).
+**Done when:** AC07 green.
+**Review focus:** where the QueryClient is created on the server.
+
+### F6 — Task create/edit/details, change status (optimistic), drag-and-drop `[ ]`
+**Depends on:** F5
+**Read first:** TanStack optimistic updates; dnd-kit docs (accessibility section).
+**Scope:**
+- [ ] `features/create-task`, task details page/panel with edit form (sends `version`), soft delete.
+- [ ] `features/change-task-status`: optimistic update per the skill recipe; 409 → rollback + toast + refetch.
+- [ ] Drag-and-drop between board columns (decision #11) using the same mutation; keyboard alternative (status select).
+- [ ] Playwright AC08: forced API error → UI rolls back; concurrent edit → 409 message and fresh data.
+**Done when:** AC08 green.
+
+### F7 — Members management `[ ]`
+**Depends on:** F4, B6
+**Scope:** members list, add by email, change role, remove (confirm dialog explains the member's tasks will be unassigned shortly — eventually consistent, decision #8);
+controls shown per role; errors from backend (403/409) displayed.
+**Done when:** manual check per role + one Playwright test (admin cannot grant Admin).
+
+### F8 — Comments & attachments UI `[ ]`
+**Depends on:** F6, B11, B12
+**Scope:** comments list/create/edit/delete (own; Owner/Admin delete any); attachments upload with client-side pre-check
+(type/size, server still validates), progress, download link, delete.
+**Done when:** Playwright: upload PDF ok, upload .exe renamed .pdf rejected with message.
+
+### F9 — Activity view `[ ]`
+**Depends on:** F4, B13
+**Scope:** `_pages/project-activity` (or tab), paginated feed with actor, action, entity, time; empty state.
+
+### F10 — CSV import UI `[ ]`
+**Depends on:** F4, W4
+**Scope:** `features/import-tasks`: upload (Owner/Admin), receive `importId`, polling with `refetchInterval` that stops at
+terminal status, progress bar (processed/total, succeeded, failed), error report table with row numbers, link to tasks.
+**Done when:** Playwright with a small CSV (with invalid rows) shows correct counters and stops polling.
+
+### F11 — Accessibility & responsive pass `[ ]`
+**Depends on:** F3–F10
+**Scope:** keyboard navigation, focus management in dialogs, labels/aria, color contrast, layout at 360 / 768 / 1280 px;
+Playwright + axe check on main pages.
