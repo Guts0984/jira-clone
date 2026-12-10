@@ -1,23 +1,19 @@
-import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
 import type { Request, Response } from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../app.module.js';
-import { configureApp } from '../configure-app.js';
+import { createTestApp } from '../testing/create-test-app.js';
 
 describe('request id and client IP', () => {
   let app: NestExpressApplication;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication<NestExpressApplication>();
-    configureApp(app);
-    app.use('/probe', (req: Request, res: Response) => {
-      res.json({ ip: req.ip, requestId: req.requestId });
-    });
-    await app.init();
+    ({ app } = await createTestApp({
+      beforeInit: (nest) =>
+        nest.use('/probe', (req: Request, res: Response) => {
+          res.json({ ip: req.ip, requestId: req.requestId });
+        }),
+    }));
   });
 
   afterAll(async () => {

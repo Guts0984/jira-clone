@@ -115,13 +115,15 @@ pnpm install               # CI: pnpm install --frozen-lockfile
 pnpm lint                  # eslint + prettier --check + lint:arch
 pnpm lint:arch             # dependency-cruiser (backend layers/contexts) + steiger (FSD, apps/web/src)
 pnpm format                # prettier --write
-pnpm typecheck             # tsc --noEmit per package (web: next typegen first)
+pnpm typecheck             # builds backend-core, then tsc --noEmit per package (web: next typegen first)
 pnpm test                  # unit (Vitest, *.spec.ts next to the code) + test:arch
 pnpm test:arch             # architecture fixtures must fail with their rule (AC14), tools/arch-fixtures/check.sh
 pnpm test:int              # integration (Testcontainers) — from B2
 pnpm test:e2e              # API e2e (Supertest) + web e2e (Playwright) — later
 pnpm build                 # tsc builds for api/worker/packages, next build for web
-pnpm --filter @app/api start   # node dist/main.js, GET /api/v1/health
+pnpm contracts:generate    # api OpenAPI → packages/contracts (openapi.json + src/generated/api.ts)
+pnpm contracts:check       # local only: fails if packages/contracts is stale (not in CI, #75)
+pnpm --filter @app/api start   # node dist/main.js, GET /api/v1/health/live, /api/v1/health/ready
 docker build -f infra/docker/<api|worker|web>.Dockerfile -t jira-<name> .   # context = repo root
 cp .env.example .env && docker compose up --build             # prod-like, http://localhost:8080
 pnpm dev                   # = docker compose -f compose.yaml -f compose.dev.yaml up --build (hot reload)

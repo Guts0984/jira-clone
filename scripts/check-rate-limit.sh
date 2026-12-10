@@ -59,8 +59,8 @@ check_429 "refresh shares the per-IP bucket" "$BASE_URL/api/v1/auth/refresh"
 
 code="$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/api/v1/auth/login")"
 [[ "$code" != 429 ]] && pass "GET /auth/login is not limited ($code)" || fail "GET /auth/login was limited"
-code="$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/api/v1/health")"
-[[ "$code" == 200 ]] && pass "/api/v1/health not limited (200)" || fail "/api/v1/health -> $code"
+code="$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/api/v1/health/live")"
+[[ "$code" == 200 ]] && pass "/api/v1/health/live not limited (200)" || fail "/api/v1/health/live -> $code"
 
 if ((failures > 0)); then
   echo "$failures check(s) failed"

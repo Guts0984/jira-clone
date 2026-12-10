@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { RequestHandler } from 'express';
+import { requestContext } from './request-context.js';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace -- Express request augmentation is only possible via its global namespace
@@ -20,6 +21,6 @@ export function requestId(): RequestHandler {
     req.requestId =
       incoming !== undefined && SAFE_REQUEST_ID.test(incoming) ? incoming : randomUUID();
     res.setHeader(REQUEST_ID_HEADER, req.requestId);
-    next();
+    requestContext.run({ requestId: req.requestId }, next);
   };
 }

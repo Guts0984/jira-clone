@@ -78,7 +78,7 @@ varindex, Docker Hub nginx page (templates/envsubst section), OWASP HTTP Headers
 **Done when:** workflow YAML validates (`actionlint` if available) and the same commands pass locally.
 **Review focus:** no secrets needed; caching keys.
 
-### I6 — Architecture lint (backend + FSD) `[~]`
+### I6 — Architecture lint (backend + FSD) `[x]`
 **Depends on:** I1
 **Read first:** https://github.com/sverweij/dependency-cruiser (rules reference), https://github.com/feature-sliced/steiger ,
 FSD public-api page.

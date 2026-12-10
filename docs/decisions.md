@@ -84,6 +84,10 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 73 | Node.js version | **Node 24 LTS** (`.nvmrc`, `engines >=24`), the author's local version; Node 26 is newer LTS, every tool used supports 24 (I1). |
 | 74 | Public port | Nginx is published on **8080** by default (`HTTP_PORT` in `.env`), the author's choice; nothing else is published in the production-like stack (I3). |
 | 75 | CI scope | **Deliberate deviation from the assignment (§9, line 230).** CI runs only `pnpm install --frozen-lockfile` + `pnpm lint`; typecheck, unit/integration/e2e tests and image builds are **not** in CI (run locally). The author's choice (I5). |
+| 76 | Contracts check | `pnpm contracts:check` runs **locally only**; CI stays install + lint (#75). Overrides "CI fails if stale" in #13 / ADR 0007 (B1). |
+| 77 | Contracts generator | **openapi-typescript** (types only), despite maintenance mode and its TS ^5 peer (we use 6.0, #72) (B1). |
+| 78 | API docs exposure | Swagger UI `/api/v1/docs` and `/api/v1/openapi.json` are served **only outside production** (B1). |
+| 79 | Workspace packages | **Build first**: `lint`/`typecheck`/`test` build backend-core before running; api dev container runs backend-core `tsc --watch` next to Nest; Vitest reads backend-core sources (closes the I1 follow-up, B1). |
 
 ## Facts from current docs that change the assignment's wording
 

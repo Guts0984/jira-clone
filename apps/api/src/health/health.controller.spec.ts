@@ -1,29 +1,28 @@
-import 'reflect-metadata';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../app.module.js';
-import { configureApp } from '../configure-app.js';
+import { createTestApp, type TestApp } from '../testing/create-test-app.js';
 
-describe('GET /api/v1/health', () => {
-  let app: NestExpressApplication;
+describe('health endpoints', () => {
+  let testApp: TestApp;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication<NestExpressApplication>();
-    configureApp(app);
-    await app.init();
+    testApp = await createTestApp();
   });
 
   afterAll(async () => {
-    await app.close();
+    await testApp.app.close();
   });
 
-  it('answers 200 with status ok', async () => {
-    const response = await request(app.getHttpServer()).get('/api/v1/health');
+  it.each(['/api/v1/health/live', '/api/v1/health/ready'])('%s answers 200 ok', async (path) => {
+    const response = await request(testApp.app.getHttpServer()).get(path);
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  it('does not write a request log line for health probes', async () => {
+    await request(testApp.app.getHttpServer()).get('/api/v1/health/live');
+
+    expect(testApp.logs().filter((line) => line.msg === 'request completed')).toEqual([]);
   });
 });

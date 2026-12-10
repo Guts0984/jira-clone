@@ -14,7 +14,7 @@ exposes a **published language**, decoupled from the internal model (ch. 4, 9).
 ## Decision
 Option 3. Controllers and DTOs carry `@nestjs/swagger` metadata; a script builds the OpenAPI JSON **without** serving it
 (Swagger UI only outside production; NestJS serves it to anyone otherwise). `packages/contracts` is generated from that
-file. **CI regenerates and fails if the committed contracts differ.** `docs/api.md` is the human-readable draft; the
+file. ~~CI regenerates and fails if the committed contracts differ.~~ *Revised in B1 (#76): `pnpm contracts:check` runs locally; CI is lint-only (#75).* `docs/api.md` is the human-readable draft; the
 generated document is the source of truth once B1 exists.
 
 ## Consequences

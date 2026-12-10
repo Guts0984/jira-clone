@@ -8,7 +8,7 @@ OpenAPI is updated in the same subpart as the endpoint; `packages/contracts` is 
 
 ## B-A · Platform foundation (stage 2)
 
-### B1 — API bootstrap: config, logging, errors, OpenAPI, health `[ ]`
+### B1 — API bootstrap: config, logging, errors, OpenAPI, health `[~]`
 **Depends on:** I4
 **Read first:** NestJS request lifecycle, validation, exception filters, lifecycle events, OpenAPI intro,
 async-local-storage recipe; OWASP Logging cheat sheet.

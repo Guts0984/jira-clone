@@ -26,7 +26,8 @@ COPY apps/api apps/api
 FROM deps AS dev
 # `nest start --watch` stops the old process with `ps`; without it the old one keeps the port.
 RUN apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*
-CMD ["pnpm", "--filter", "@app/api", "dev"]
+RUN pnpm --filter @app/backend-core build
+CMD ["pnpm", "--filter", "@app/api...", "--parallel", "dev"]
 
 FROM deps AS build
 RUN pnpm --filter "@app/api..." build

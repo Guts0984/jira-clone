@@ -24,7 +24,7 @@ docker compose logs nginx | grep -E 'limiting requests|rl=REJECTED'
   `{"code":"RATE_LIMITED","message":"…","requestId":"…"}`, `Content-Type: application/json`, `Retry-After`.
 - Still 429 with a forged `X-Forwarded-For` / `X-Real-IP`, with `/auth/LOGIN`, with `/auth/login/`, and on
   register/refresh (one bucket per IP for all three).
-- `GET /api/v1/auth/login` and `/api/v1/health` are not limited.
+- `GET /api/v1/auth/login` and `/api/v1/health/live` are not limited.
 - Nginx error log: `limiting requests` at `warn`; access log: `rl=REJECTED`.
 
 **Actual:** _(Q3)_

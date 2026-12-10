@@ -5,11 +5,20 @@ const valid = { DATABASE_URL: 'postgres://app:secret@postgres:5432/app' };
 
 describe('loadEnv (api)', () => {
   it('applies defaults', () => {
-    expect(loadEnv(valid)).toEqual({ ...valid, NODE_ENV: 'development', PORT: 3000 });
+    expect(loadEnv(valid)).toEqual({
+      ...valid,
+      NODE_ENV: 'development',
+      PORT: 3000,
+      LOG_LEVEL: 'info',
+    });
   });
 
   it('turns PORT into a number', () => {
     expect(loadEnv({ ...valid, PORT: '8081' }).PORT).toBe(8081);
+  });
+
+  it('rejects an unknown LOG_LEVEL', () => {
+    expect(() => loadEnv({ ...valid, LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL/);
   });
 
   it('fails when DATABASE_URL is missing', () => {

@@ -1,8 +1,5 @@
-domain: the business rules. Task.assign() refuses a non-member.
+colocation
 
-application: use cases that run the steps of one action. AssignTask: load → task.assign() → save. It talks to the outside through ports (interfaces).
+we have openapi, because fronted cannot import backend code for security. bundle At best it gets huge; at worst it breaks, because Node-only modules like fs and pg don't exist in the browser. It could also leak internals.
 
-infrastructure: outbound adapters, the real code behind the ports.
-TypeOrmTaskRepository actually talks to Postgres. Also file storage, BullMQ, the clock.
-
-presentation: inbound adapters, the entry points that call use cases. HTTP controllers in apps/api, queue consumers in apps/worker
+frontend imports from contracts
