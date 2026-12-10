@@ -116,7 +116,7 @@ versions), ch. 9 (outbox).
 
 ---
 
-### D4 — API draft and error rules `[~]`
+### D4 — API draft and error rules `[x]`
 
 **Depends on:** D1, D3
 **Produces:** `docs/api.md`
@@ -135,7 +135,7 @@ versions), ch. 9 (outbox).
 
 ---
 
-### D5 — Architecture decision records (ADRs) `[ ]`
+### D5 — Architecture decision records (ADRs) `[~]`
 
 **Depends on:** D0–D4
 **Produces:** `docs/adr/NNNN-title.md`, each with: context · options · decision · consequences (with book chapters).

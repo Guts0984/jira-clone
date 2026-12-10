@@ -1,0 +1,36 @@
+# ADR 0005 — File storage and queue reliability
+
+**Status:** accepted · 2026-12-10 · decisions #10, #31, #50, #66, #68
+
+## Context
+Files are written to a volume and their details to PostgreSQL: two systems, no shared transaction. Import jobs go
+through Redis/BullMQ, and PostgreSQL + Redis can't commit together either. The assignment wants compensation and orphan
+cleanup described (§4), recovery for "import saved but never enqueued", Redis persistence (AOF or a justified
+alternative, §9), retries, idempotency and **no exactly-once promise**. Book: outbox; at-least-once → consumers
+deduplicate (ch. 9, 15).
+
+## Options
+- **Files:** database first then file (a crash leaves a row without bytes) vs file first then database (a crash leaves an
+  orphan file).
+- **Enqueue:** API writes to Redis after commit (lost if the API dies in between) vs periodic reconciliation of stuck
+  imports vs **transactional outbox**.
+- **Lost jobs inside Redis:** AOF only vs per-flow sweeps vs re-send from the outbox until the job is finished.
+
+## Decision
+- **Storage port** (`FileStorage`) with a filesystem adapter on the `uploads_data` volume; random storage keys; the
+  user's file name is only displayed (#58). Never served as static files.
+- **File first, then database; compensate (#31):** if saving the details fails, delete the file. A crash between the
+  two steps leaves an orphan → the maintenance job deletes files older than a day that no row references (W6).
+  Deleting an attachment: row first, then file; a failed file delete is also picked up by W6.
+- **Transactional outbox (#10):** the change and an `outbox_messages` row commit together. The **worker** relays them
+  (`FOR UPDATE SKIP LOCKED`), so the API never talks to Redis (#68) and keeps working when Redis is down.
+- **Lost jobs (#66):** Redis AOF, fsync every second. The consumer sets `processed_at` when the job's work is done; the
+  relay re-sends rows handed over but not processed after a few minutes. Job id = outbox id.
+- **Idempotent consumers:** unassign checks "still not a member and still assignee" (#21); import batches record each
+  row once (`import_rows` PK) and resume from `next_row_number`. BullMQ retries with exponential backoff.
+
+## Consequences
+- + "Saved but never sent" and "sent but lost" both recover automatically (AC11).
+- + Duplicates are harmless by design; we promise **at-least-once**, never exactly-once.
+- − More moving parts: relay, re-send, orphan cleanup. Each needs an integration test (W2, W5, W6).
+- − A re-send may run a job twice. Correctness relies on the idempotency checks above.

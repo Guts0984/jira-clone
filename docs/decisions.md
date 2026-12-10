@@ -41,7 +41,7 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 30 | Activity for imports | One *Task Created* activity entry per imported task, tagged with the import; the view may group them (PP12). |
 | 31 | Orphan files | Remove the stored file if saving its details fails + scheduled orphan cleanup (PP14, W6). |
 | 32 | Deleted task's comments/files | Hidden together with the soft-deleted task; no separate events (PP15). |
-| 33 | Add member by email | Accepted that it reveals whether an email is registered (only Owner/Admin can try); register/log in reveal nothing (PP17). |
+| 33 | Add member by email | Accepted that it reveals whether an email is registered (only Owner/Admin can try); log in reveals nothing (PP17). *Corrected in D4 (#63): register can't hide existing emails.* |
 | 34 | Import vs revoked rights | Before each batch the import process re-checks the requester's role and project state; if rights are gone or the project is archived → import `FAILED` with a reason; already-imported tasks stay. *(was P7; PP13)* |
 | 35 | Isolation level | READ COMMITTED + version check inside the UPDATE + `FOR SHARE` read lock on the actor's membership. *(was P9; PP16)* |
 | 36 | Removal window | Accepted: until the unassign policy runs, a task may briefly show a removed member as assignee (Q1, confirms #8). |
@@ -70,6 +70,15 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 59 | Register logs in | `POST /auth/register` returns 201 **and** starts a session (cookies set). |
 | 60 | Import report | Failed rows are returned **paged inside** `GET /imports/:importId` (`page`, `limit ≤ 100`); no extra endpoint. |
 | 61 | 403 vs 409 | 403 = the caller's role can't; 409 = nobody can right now (archived, bad transition, stale version, Owner). Removing or changing the Owner → **409 `OWNER_PROTECTED` for everyone**. |
+| 62 | Password length | 15–128 characters, any characters, no composition rules (no second factor). Re-checked against the OWASP Authentication cheat sheet in B3 (A1). |
+| 63 | Register and existing emails | Register answers `EMAIL_TAKEN`, so it reveals that an email exists — unavoidable without an e-mail confirmation step. Login reveals nothing; register is rate-limited per IP (#5). Corrects #33 (A2). |
+| 64 | Member changes and version | Member endpoints take no `version` from the client; the server checks the version it loaded; a rare clash → `VERSION_CONFLICT`, try again (A3). |
+| 65 | Session cookies | `access_token` (~15 min), `refresh_token` (~7 days, Path `/api/v1/auth`), `csrf_token` (readable); final names and lifetimes in B4, configurable by env (A4). |
+| 66 | Lost queue jobs | Redis **AOF on, fsync every second**. Outbox rows also record `processed_at` (set by the consumer when the job's work is finished); the relay **re-sends** rows handed over but not finished after a few minutes. Job id = outbox id, jobs idempotent → duplicates do nothing. ADR 0005. |
+| 67 | Login transaction | A successful login creates the Session and resets the email's login attempts in **one** transaction (new Session has no other writer; the counter isn't an aggregate). ADR 0003. |
+| 68 | Outbox relay location | Relay runs in the **worker** (`FOR UPDATE SKIP LOCKED` polling) and delivers `MemberRemoved` and import jobs; the API never talks to Redis *(was P3)*. |
+| 69 | CSRF | Signed double-submit token (HMAC bound to the session) + exact `Origin` check + `Sec-Fetch-Site` check on unsafe methods *(was P5)*. |
+| 70 | Password hashing | Argon2id with OWASP minimum settings (19 MiB, t=2, p=1) *(was P6)*. |
 
 ## Facts from current docs that change the assignment's wording
 
@@ -83,8 +92,5 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 
 | # | Topic | Proposal |
 |---|---|---|
-| P3 | Outbox relay location | Relay runs in the **worker** process (`FOR UPDATE SKIP LOCKED` polling) and delivers both integration events (`MemberRemoved`) and import jobs. The API never talks to Redis. |
-| P5 | CSRF | Signed double-submit token (HMAC bound to session) + exact Origin check + `Sec-Fetch-Site` check on unsafe methods. |
-| P6 | Password hashing | Argon2id, OWASP minimum params (19 MiB, t=2, p=1). |
 | P8 | Login UI placement | Login/register form lives in the `_pages/login` slice (FSD auth guide), not `features/auth-by-password`, unless it becomes reused. |
 | P10 | SSR & expired access token | SSR does not refresh tokens; if the server prefetch gets 401 it skips prefetch and the client refreshes. (Decide finally in F2.) |

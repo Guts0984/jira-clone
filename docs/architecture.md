@@ -200,7 +200,7 @@ flowchart LR
 | worker | Outbox relay (polls Postgres, pushes jobs to BullMQ), member-removed policy, CSV import process. | yes (jobs are locked) | No |
 | migrate | Runs database migrations once, then exits. Others start after it succeeds. | one-shot | No |
 | postgres | Single source of truth, incl. activity and outbox. | 1 | **Yes** (named volume) |
-| redis | Queue transport only. Losing it loses no business data: the outbox re-sends. | 1 | Disposable |
+| redis | Queue transport only. AOF on (fsync every second); a job lost anyway is re-sent from the outbox (#66). No business data lives only here. | 1 | Yes (AOF), but recoverable |
 | uploads volume | File bytes, shared by backend (attachments, import files) and worker (reads import files). | — | **Yes** |
 
 ---
@@ -331,9 +331,8 @@ sequenceDiagram
     Note over B,A: Old refresh used again: all sessions of the User end, browser goes to /login
 ```
 
-Open point for D5/B4: a successful login creates a Session and resets the email's login attempts (#52). The draft does
-both in one transaction: the new Session has no other writer and the attempts counter isn't an aggregate. Alternative:
-two transactions, Session first.
+Decided (#67): a successful login creates the Session and resets the email's login attempts in **one** transaction. The
+new Session has no other writer and the attempts counter isn't an aggregate.
 
 ### 12.2 Change task status (assignment §5.3)
 
@@ -381,6 +380,7 @@ sequenceDiagram
         K->>P: Task.unassign, save with version, activity entry
         end
     end
+    K->>P: mark outbox row processed (else re-sent later, #66)
 ```
 
 Eventually consistent between the first box and the loop (#36). Each task is its own transaction; a version conflict is
@@ -413,7 +413,7 @@ sequenceDiagram
         K->>P: create Tasks for valid rows, record every row once, update counters and position
         end
     end
-    K->>P: Import Completed / Completed With Errors
+    K->>P: Import Completed / Completed With Errors, mark outbox row processed
     B->>A: GET /imports/:importId every ~1.5 s until final status
     Note over K,R: Worker crash: the open batch rolls back, BullMQ retries with backoff, work resumes at the saved position. Retries exhausted: Import Failed
 ```

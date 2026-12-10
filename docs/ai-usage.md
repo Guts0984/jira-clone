@@ -53,3 +53,9 @@ Format:
 - Verified how: re-read NestJS OpenAPI introduction and OWASP REST Security cheat sheet live; checked all 21 endpoints of assignment §8 are present with request/success/error shapes.
 - Corrected: found that decision #33 over-promised (register can't hide existing emails) → A2.
 - Rejected and why: separate import report endpoint (author chose paged report inside progress); 403 for Admin vs Owner (one rule, one code: 409).
+
+## D5 — Architecture decision records
+- Produced by AI: ADRs 0001–0010 + index with assignment coverage, decisions #66–#70, outbox `processed_at` in ERD, architecture updates.
+- Verified how: searched the assignment for every "choose / document / explain / justify" item and mapped each to an ADR or decision; re-ran diagram checks.
+- Corrected: found the lost-job gap in the queue design (Redis persistence not planned, outbox didn't cover jobs lost inside Redis) → #66.
+- Rejected and why: microservices (one team, distributed transactions); per-flow recovery sweeps (more code than one outbox re-send); event sourcing (ADR 0009).

@@ -133,7 +133,7 @@ Checks run in this order; the first failing one answers:
 | 403 | `FORBIDDEN` | Role not allowed (e.g. Viewer edits, Member role manages people, Admin archives) |
 | 404 | `NOT_FOUND` | Item doesn't exist, or the caller isn't a member of its project |
 | 404 | `USER_NOT_FOUND` | Add member: nobody registered that email (#33) |
-| 409 | `EMAIL_TAKEN` | Register with an email that is already registered (see A2) |
+| 409 | `EMAIL_TAKEN` | Register with an email that is already registered (#63) |
 | 409 | `ALREADY_MEMBER` | Add member: that User is already in the project |
 | 409 | `OWNER_PROTECTED` | Remove the Owner / change the Owner's role |
 | 409 | `PROJECT_ARCHIVED` | Any change in an archived project |
@@ -165,7 +165,7 @@ in an archived project; the tables don't repeat that.
 | `POST /auth/logout` | anyone | — | **204**, cookies cleared, session ended. Also 204 without a session | 403 `CSRF_INVALID` |
 | `GET /auth/me` | *any* | — | **200** `CurrentUser` | 401 |
 
-Field rules: `email` valid address, stored normalised; `password` length A1; `displayName` 1–100, trimmed (#57).
+Field rules: `email` valid address, stored normalised; `password` 15–128 characters (#62); `displayName` 1–100, trimmed (#57).
 
 ### 3.2 Projects
 
@@ -189,7 +189,7 @@ Field rules: `email` valid address, stored normalised; `password` length A1; `di
 | `DELETE /projects/:projectId/members/:userId` | O A | — | **204**; their tasks are unassigned **soon after** (§3.4) | 403 (#24, incl. an Admin removing themselves, #26), 404, 409 `OWNER_PROTECTED` |
 
 `OWNER` can't be requested as a role (400): there is exactly one Owner and no transfer (#11, #25). Member changes don't
-take a `version` from the client (A3).
+take a `version` from the client (#64).
 
 ### 3.4 Tasks
 
@@ -265,7 +265,7 @@ archived, retries exhausted, #34).
 
 ## 4. Session cookies
 
-Names and lifetimes are drafts; B4 fixes them (A4).
+Names and lifetimes are drafts; B4 fixes them (#65).
 
 | Cookie | Holds | Flags | Lifetime |
 |---|---|---|---|
@@ -275,11 +275,7 @@ Names and lifetimes are drafts; B4 fixes them (A4).
 
 ---
 
-## 5. Points to confirm in review
+## 5. Decided at D4 review
 
-| # | Point | Suggestion |
-|---|---|---|
-| A1 | Password length | 15–128 characters, any characters, no composition rules (password-only login, no second factor). Checked against the OWASP Authentication cheat sheet in B3. |
-| A2 | Register reveals whether an email is registered | **Unavoidable** without an e-mail confirmation step: `EMAIL_TAKEN` tells the caller. Login still reveals nothing; register is rate-limited per IP (#5). This **corrects #33**, which said register reveals nothing. |
-| A3 | Member changes and `version` | The client doesn't send one; the server checks the version it loaded. A rare clash between two people changing members at the same moment returns `VERSION_CONFLICT` → try again. |
-| A4 | Cookie names and lifetimes | As §4; final values in B4, configurable by env. |
+Accepted 2026-12-10 → `docs/decisions.md` #62–#65: password 15–128 characters; register reveals an existing email
+(corrects #33); member changes take no client `version`; cookie names/lifetimes as §4, final in B4.

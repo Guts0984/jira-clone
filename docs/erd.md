@@ -52,7 +52,7 @@ erDiagram
 | Comment | `comments` | `comments` |
 | Attachment | `attachments` (+ file on the uploads volume) | `attachments` |
 | Import | `imports` + `import_rows` | `imports` |
-| — (records of events, not aggregates) | `activity_logs`, `outbox_messages` | none: never updated (activity) / only marked sent (outbox) |
+| — (records of events, not aggregates) | `activity_logs`, `outbox_messages` | none: never updated (activity) / only marked sent and processed (outbox) |
 
 ---
 
@@ -209,11 +209,12 @@ has no way to change activity. Identity events (log in, refresh) aren't project 
 | type | text | NN, `MemberRemoved` / `ImportRequested` |
 | payload | jsonb | NN, ids only (no personal data) |
 | occurred_at | timestamptz | NN |
-| published_at | timestamptz | null = not sent yet |
+| published_at | timestamptz | null = not handed to BullMQ yet |
+| processed_at | timestamptz | null = the job's work isn't finished. Set by the consumer at the end; rows sent but not processed after a few minutes are re-sent (#66) |
 | attempts | int | NN, default 0 |
 | last_error | text | |
 
-No `updated_at`. Sent rows older than 7 days are removed by the maintenance job (W6).
+No `updated_at`. Processed rows older than 7 days are removed by the maintenance job (W6).
 
 ---
 
@@ -259,6 +260,7 @@ partial indexes). B10 checks the task-list ones with `EXPLAIN ANALYZE` on 10 000
 | Attachments of a task | `attachments (task_id, created_at, id)` |
 | Activity of a project, newest first | `activity_logs (project_id, occurred_at DESC, id DESC)` |
 | Outbox polling (`FOR UPDATE SKIP LOCKED`) | `outbox_messages (occurred_at, id) WHERE published_at IS NULL` |
+| Re-send jobs that were lost (#66) | `outbox_messages (published_at) WHERE processed_at IS NULL AND published_at IS NOT NULL` |
 | Import progress / report | PK `imports (id)`; PK `import_rows (import_id, row_number)` (report filters `outcome = 'FAILED'`, at most 10 000 rows) |
 | Log in by email / throttle lookup | UQ `users (email)`; PK `login_throttle (email)` |
 | Refresh | UQ `refresh_sessions (refresh_hash)` |

@@ -77,7 +77,7 @@ Given/When/Then scenario in D1. PP13 and PP16 accepted as decisions #34 and #35 
 | PP14 | File stored but its details not saved (orphan file)? | Decided #31 | Remove the file on failure + scheduled orphan cleanup (W6). |
 | PP15 | Comments/files of a deleted task? | Decided #32 | Hidden together with the task; no separate events. |
 | PP16 | Change made while the actor is being removed? | Decided #35 | Read lock on the actor's membership during the change. |
-| PP17 | "Add member by email" reveals whether an email is registered. | Decided #33 | Accept: only Owner/Admin can try. Register/log in still reveal nothing. |
+| PP17 | "Add member by email" reveals whether an email is registered. | Decided #33 | Accept: only Owner/Admin can try. Log in still reveals nothing; register does (#63). |
 | PP18 | Login attacked from many places at once? | Decided #6 | Per-account temporary lock. |
 
 ---

@@ -26,8 +26,8 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 2. [x] D1 Subdomains, ubiquitous language, bounded contexts, context map
 3. [x] D2 C4, architecture per module, dependency graph, FSD map
 4. [x] D3 ERD draft
-5. [~] D4 API draft & error policy
-6. [ ] D5 ADRs ◆ architecture review with mentor before any app code
+5. [x] D4 API draft & error policy
+6. [~] D5 ADRs ◆ architecture review with mentor before any app code
 
 **Stage 2 — Platform (≈2 days)**
 7. [ ] I1 Monorepo skeleton
