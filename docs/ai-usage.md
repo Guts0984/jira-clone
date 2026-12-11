@@ -173,3 +173,11 @@ Format:
 - Corrected: AC04 first failed (stale request got TASK_INVALID_TRANSITION) → client version now checked before the
   domain rule; depcruise caught tasks importing projects internals → via projects' public index; an F4 type error in
   `api-error.ts` found by the full typecheck.
+
+## W1 — Worker bootstrap & lifecycle
+- Produced by AI: worker config/logging/persistence/Redis modules, shutdown sequence, Redis Testcontainers helper, dev
+  Dockerfile fix.
+- Verified: BullMQ v6 docs read (connections, production, graceful shutdown); lint, typecheck, tests; `docker compose
+  stop worker` → exit 0 with the close sequence in the logs.
+- Corrected: duplicate TypeORM copy (worker's own dependency resolved with ioredis) → removed; build tsconfig pinned to
+  `src`; dev image couldn't find backend-core's `dist` → built in the image like the api.

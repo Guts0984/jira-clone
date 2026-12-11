@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  DB_POOL_SIZE: z.coerce.number().int().min(1).max(50).default(5),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
 });
 

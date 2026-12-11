@@ -8,7 +8,12 @@ const valid = {
 
 describe('loadEnv (worker)', () => {
   it('accepts valid values and applies defaults', () => {
-    expect(loadEnv(valid)).toEqual({ ...valid, NODE_ENV: 'development' });
+    expect(loadEnv(valid)).toEqual({
+      ...valid,
+      NODE_ENV: 'development',
+      LOG_LEVEL: 'info',
+      DB_POOL_SIZE: 5,
+    });
   });
 
   it('fails when REDIS_URL is missing', () => {

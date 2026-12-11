@@ -7,7 +7,7 @@ crashes, out-of-order delivery). W1–W3 run in the Tasks slice (needed for deci
 
 ---
 
-### W1 — Worker bootstrap & lifecycle `[ ]`
+### W1 — Worker bootstrap & lifecycle `[x]`
 **Depends on:** B8
 **Read first:** NestJS standalone applications; BullMQ going-to-production, graceful shutdown, stalled jobs.
 **Scope:**

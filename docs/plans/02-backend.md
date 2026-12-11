@@ -143,7 +143,7 @@ OWASP Password Storage, Authentication cheat sheets.
 **Done when:** 100% of the transition table covered.
 **Review focus:** where the transition table lives and how to add one (defense live task).
 
-### B8 — Tasks persistence + use cases (incl. ChangeTaskStatus) `[~]`
+### B8 — Tasks persistence + use cases (incl. ChangeTaskStatus) `[x]`
 **Depends on:** B6, B7
 **Read first:** book ch. 5 (transactional behaviour, idempotency), ch. 6 (concurrency); PostgreSQL transaction
 isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
