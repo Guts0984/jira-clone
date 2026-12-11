@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "docker compose -f compose.yaml -f compose.dev.yaml up --build",
-    "lint": "pnpm --filter @app/backend-core build && eslint . && prettier --check . && pnpm lint:arch",
+    "lint": "pnpm --filter @app/backend-core build && pnpm --filter @app/web exec next typegen && eslint . && prettier --check . && pnpm lint:arch",
     "lint:arch": "depcruise apps/api/src apps/worker/src packages/backend-core/src --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
     "typecheck": "pnpm --filter @app/backend-core build && pnpm -r --if-present typecheck",

@@ -268,5 +268,6 @@ Format:
   Import tab for Owner/Admin, Owner Playwright session, `import.e2e.ts`.
 - Verified: lint, typecheck, unit tests, `next build`, Playwright 9/9 (new test checks counters, report rows and that no
   poll happens after the final status), screenshots at 1280 and 375 px during and after a 10k import.
-- Corrected: shadcn Progress import style (lint), number formatting in the progress line.
+- Corrected: shadcn Progress import style (lint), number formatting in the progress line; `pnpm lint` now runs
+  `next typegen` first, so a fresh clone (and CI) has the `PageProps` types.
 - Rejected: loading the whole report into the browser (up to 10 000 rows).
