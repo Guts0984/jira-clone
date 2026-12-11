@@ -68,20 +68,25 @@ test.describe('as the demo member', () => {
     await page.getByRole('tab', { name: 'List' }).click();
     await page.getByLabel('Priority').click();
     await page.getByRole('option', { name: 'Urgent' }).click();
+    const searched = page.waitForResponse(
+      (response) => response.url().includes('q=billing') && response.ok(),
+    );
     await page.getByLabel('Search tasks').fill('billing');
+    const { total } = (await (await searched).json()) as { total: number };
+    const summary = `Page 1 of ${Math.ceil(total / 20)} · ${total} tasks`;
     await expect(page).toHaveURL(/view=list/);
     await expect(page).toHaveURL(/q=billing/);
     await expect(page).toHaveURL(/priority=URGENT/);
 
     const rows = page.getByRole('listitem').filter({ hasText: 'billing' });
     await expect(rows.first()).toBeVisible();
-    const summary = await page.getByText(/Page 1 of \d+ · \d+ tasks/).textContent();
+    await expect(page.getByText(summary)).toBeVisible();
     const firstTitle = await rows.first().textContent();
 
     await page.reload();
     await expect(page.getByLabel('Search tasks')).toHaveValue('billing');
     await expect(page.getByLabel('Priority')).toHaveText('Urgent');
-    await expect(page.getByText(summary!)).toBeVisible();
+    await expect(page.getByText(summary)).toBeVisible();
     await expect(page.getByRole('listitem').first()).toHaveText(firstTitle!);
   });
 

@@ -1,10 +1,15 @@
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { ApiError } from '@/api/api-error';
 
+export type FormErrorOptions<T extends FieldValues> = {
+  messages?: Record<string, string>;
+  fieldCodes?: Record<string, Path<T>>;
+};
+
 export function showFormError<T extends FieldValues>(
   form: UseFormReturn<T>,
   error: unknown,
-  options: { messages?: Record<string, string>; fieldCodes?: Record<string, Path<T>> } = {},
+  options: FormErrorOptions<T> = {},
 ): void {
   if (!(error instanceof ApiError)) {
     form.setError('root', {
