@@ -61,7 +61,7 @@ docs for Next.js; Next.js server & client components; Next.js proxy.
 **Done when:** AC07 green.
 **Review focus:** where the QueryClient is created on the server.
 
-### F6 — Task create/edit/details, change status (optimistic), drag-and-drop `[~]`
+### F6 — Task create/edit/details, change status (optimistic), drag-and-drop `[x]`
 **Depends on:** F5
 **Read first:** TanStack optimistic updates; dnd-kit docs (accessibility section).
 **Scope:**

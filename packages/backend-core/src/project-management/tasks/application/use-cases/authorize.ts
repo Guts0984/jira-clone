@@ -5,14 +5,14 @@ import {
   ProjectPermissions,
   RoleNotAllowed,
 } from '../../../projects/application/index.js';
-import type { ProjectAccess } from '../ports/out/project-access.js';
+import type { Access, ProjectAccess } from '../ports/out/project-access.js';
 
 export async function authorize(
   access: ProjectAccess,
   projectId: string,
   actorId: string,
   action: ProjectAction,
-): Promise<void> {
+): Promise<Access> {
   const found = await access.findForShare(projectId, actorId);
   if (found === null) {
     throw new ProjectNotFound();
@@ -23,4 +23,5 @@ export async function authorize(
   if (!ProjectPermissions.can(found.role, action)) {
     throw new RoleNotAllowed();
   }
+  return found;
 }

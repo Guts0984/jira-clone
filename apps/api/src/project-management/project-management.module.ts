@@ -1,5 +1,13 @@
 import { Module } from '@nestjs/common';
 import {
+  type AttachmentDeps,
+  DeleteAttachment,
+  DownloadAttachment,
+  FsFileStorage,
+  ListAttachments,
+  TypeOrmAttachmentQueries,
+  TypeOrmAttachmentRepository,
+  UploadAttachment,
   AddMember,
   ChangeTaskStatus,
   CreateTask,
@@ -35,15 +43,25 @@ import {
   UpdateProject,
   UserDirectory,
 } from '@app/backend-core';
+import type { Env } from '../config/env.js';
+import { ENV } from '../constants.js';
+import { AttachmentsController } from './presentation/http/attachments.controller.js';
 import { MembersController } from './presentation/http/members.controller.js';
 import { ProjectsController } from './presentation/http/projects.controller.js';
 import { TasksController } from './presentation/http/tasks.controller.js';
 
 const TASK_DEPS = Symbol('TASK_DEPS');
 const TASK_USE_CASES = [ListTasks, GetTask, CreateTask, EditTask, ChangeTaskStatus, DeleteTask];
+const ATTACHMENT_DEPS = Symbol('ATTACHMENT_DEPS');
+const ATTACHMENT_USE_CASES = [
+  ListAttachments,
+  UploadAttachment,
+  DownloadAttachment,
+  DeleteAttachment,
+];
 
 @Module({
-  controllers: [ProjectsController, MembersController, TasksController],
+  controllers: [ProjectsController, MembersController, TasksController, AttachmentsController],
   providers: [
     { provide: CLOCK, useClass: SystemClock },
     {
@@ -127,6 +145,23 @@ const TASK_USE_CASES = [ListTasks, GetTask, CreateTask, EditTask, ChangeTaskStat
       provide: UseCase,
       inject: [TASK_DEPS],
       useFactory: (deps: TaskDeps) => new UseCase(deps),
+    })),
+    {
+      provide: ATTACHMENT_DEPS,
+      inject: [UNIT_OF_WORK, CLOCK, ENV],
+      useFactory: (unitOfWork: TypeOrmUnitOfWork, clock: Clock, env: Env): AttachmentDeps => ({
+        unitOfWork,
+        attachments: new TypeOrmAttachmentRepository(unitOfWork),
+        queries: new TypeOrmAttachmentQueries(unitOfWork),
+        access: new TypeOrmProjectAccess(unitOfWork),
+        storage: new FsFileStorage(env.UPLOADS_DIR),
+        clock,
+      }),
+    },
+    ...ATTACHMENT_USE_CASES.map((UseCase) => ({
+      provide: UseCase,
+      inject: [ATTACHMENT_DEPS],
+      useFactory: (deps: AttachmentDeps) => new UseCase(deps),
     })),
   ],
 })

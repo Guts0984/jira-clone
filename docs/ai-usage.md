@@ -234,3 +234,12 @@ Format:
 - Review round 3: write calls moved to `entities/*/api/*-api.ts` functions; 13 call sites use them.
 - Review round 4: `API_PATHS` constant file; typo still caught by typecheck (tested).
 - Review round 5: components reach the query client only via `useQueryClient()` (3 files).
+
+## B12
+- AI produced: `FileStorage` port + filesystem adapter, Attachment aggregate (type by magic bytes + extension, size, name
+  sanitizing), 4 use cases, SQL repository/queries, migration, controller with multer limit, AC09 integration tests,
+  written-out manual orphan cleanup in ADR 0005.
+- Verified: lint, typecheck, unit + arch tests, backend-core and api integration tests (5 new AC09 tests); on the dev
+  stack through Nginx with curl (PDF 201, renamed .exe 400, 11 MB 413, download headers).
+- Corrected: env unit test expected the old defaults (added `UPLOADS_DIR`).
+- Rejected: `file-type` library (3 signatures by hand are enough), streaming uploads (10 MiB fits in memory), list pagination.

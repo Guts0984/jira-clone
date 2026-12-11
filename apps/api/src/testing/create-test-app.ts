@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { tmpdir } from 'node:os';
 import { Writable } from 'node:stream';
 import type { Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -36,6 +37,7 @@ export async function createTestApp(
     CSRF_SECRET: 'test-csrf-secret-test-csrf-secret-012',
     ACCESS_TOKEN_TTL_SECONDS: 900,
     REFRESH_TOKEN_TTL_SECONDS: 604_800,
+    UPLOADS_DIR: tmpdir(),
     ...options.env,
   };
   const lines: string[] = [];

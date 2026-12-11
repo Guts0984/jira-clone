@@ -29,3 +29,5 @@ export {
   ProcessMessage,
 } from './application/process-message.js';
 export { BullMqConsumer } from './infrastructure/queue/bullmq-consumer.js';
+export { FILE_STORAGE, type FileStorage } from './application/file-storage.js';
+export { FsFileStorage } from './infrastructure/storage/fs-file-storage.js';

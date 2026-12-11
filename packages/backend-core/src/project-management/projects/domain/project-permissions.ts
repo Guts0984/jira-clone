@@ -7,7 +7,8 @@ export type ProjectAction =
   | 'manage-members'
   | 'change-details'
   | 'archive'
-  | 'import';
+  | 'import'
+  | 'delete-any-attachment';
 
 const ALLOWED: Record<ProjectAction, readonly Role[]> = {
   view: ['OWNER', 'ADMIN', 'MEMBER', 'VIEWER'],
@@ -17,6 +18,7 @@ const ALLOWED: Record<ProjectAction, readonly Role[]> = {
   'change-details': ['OWNER', 'ADMIN'],
   archive: ['OWNER'],
   import: ['OWNER', 'ADMIN'],
+  'delete-any-attachment': ['OWNER', 'ADMIN'],
 };
 
 export const ProjectPermissions = {

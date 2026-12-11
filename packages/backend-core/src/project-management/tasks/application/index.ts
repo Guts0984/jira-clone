@@ -20,3 +20,5 @@ export { EditTask, type EditTaskCommand } from './use-cases/edit-task.js';
 export { GetTask } from './use-cases/get-task.js';
 export { ListTasks, type ListTasksQuery } from './use-cases/list-tasks.js';
 export type { TaskDeps, TaskRef } from './use-cases/task-use-case.js';
+export { authorize } from './use-cases/authorize.js';
+export { TaskNotFound } from '../domain/errors.js';

@@ -40,3 +40,24 @@ export { TypeOrmTaskRepository } from './tasks/infrastructure/typeorm-task-repos
 export { TypeOrmTaskQueries } from './tasks/infrastructure/typeorm-task-queries.js';
 export { TypeOrmProjectAccess } from './tasks/infrastructure/typeorm-project-access.js';
 export { DemoTaskSeeder } from './tasks/infrastructure/demo-task-seeder.js';
+export {
+  Attachment,
+  ATTACHMENT_MAX_BYTES,
+  type AttachmentFile,
+} from './attachments/domain/attachment.js';
+export {
+  ATTACHMENT_EXTENSIONS,
+  ATTACHMENT_TYPES,
+  type AttachmentContentType,
+} from './attachments/domain/file-type.js';
+export { FILE_NAME_MAX_LENGTH } from './attachments/domain/file-name.js';
+export {
+  AttachmentDeleteNotAllowed,
+  AttachmentNotFound,
+  FileTooLarge,
+  FileTypeNotAllowed,
+  InvalidFileName,
+} from './attachments/domain/errors.js';
+export * from './attachments/application/index.js';
+export { TypeOrmAttachmentRepository } from './attachments/infrastructure/typeorm-attachment-repository.js';
+export { TypeOrmAttachmentQueries } from './attachments/infrastructure/typeorm-attachment-queries.js';

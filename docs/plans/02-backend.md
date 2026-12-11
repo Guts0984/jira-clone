@@ -200,20 +200,20 @@ isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
 Cut by the author (#96). Assignment §11 allows cutting comments. The comment endpoints of assignment §8 stay
 unimplemented and are listed as unfinished in the README "Known limitations" (Q4).
 
-### B12 — Attachments + storage port (shrunk) `[ ]`
+### B12 — Attachments + storage port (shrunk) `[~]`
 **Depends on:** B9
 **Read first:** book ch. 5 (two stores, compensation); OWASP File Upload cheat sheet; NestJS file-upload docs.
 **Scope (shrunk, #96 — security rules of AC09 are not shrunk):**
-- [ ] `FileStorage` port (`put(stream) → key`, `get(key) → stream`, `delete(key)`), filesystem adapter on
+- [x] `FileStorage` port (`put(stream) → key`, `get(key) → stream`, `delete(key)`), filesystem adapter on
   `uploads_data` (random keys, no user input in paths). The import (B14) reuses this port.
-- [ ] `Attachment` aggregate with the checks inside it: allowed type PDF/PNG/JPEG, size ≤ 10 MiB, display file name
+- [x] `Attachment` aggregate with the checks inside it: allowed type PDF/PNG/JPEG, size ≤ 10 MiB, display file name
   sanitized. Plain fields are fine, no extra VOs unless needed.
-- [ ] Upload: multer size limit + allowlist by extension **and** magic bytes; Nginx `client_max_body_size`.
-- [ ] Compensation, simple: write file → save in UoW; DB failure → delete the file. Delete: mark deleted in DB → delete
+- [x] Upload: multer size limit + allowlist by extension **and** magic bytes; Nginx `client_max_body_size`.
+- [x] Compensation, simple: write file → save in UoW; DB failure → delete the file. Delete: mark deleted in DB → delete
   file. Orphan cleanup is **described only** (no job, W6 cut) in ADR 0005.
-- [ ] Endpoints: list, upload, download (authorize first; `Content-Disposition: attachment`, `nosniff`), delete
+- [x] Endpoints: list, upload, download (authorize first; `Content-Disposition: attachment`, `nosniff`), delete
   (uploader or Owner/Admin). Archived project → 409. Events `AttachmentUploaded/Deleted`.
-- [ ] Tests: AC09 only (forbidden type, oversize, renamed .exe rejected; outsider download → 404).
+- [x] Tests: AC09 only (forbidden type, oversize, renamed .exe rejected; outsider download → 404).
 **Done when:** AC09 green.
 **Review focus:** no path traversal; compensation order.
 

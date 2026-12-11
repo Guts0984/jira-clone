@@ -11,6 +11,7 @@ const envSchema = z.object({
   CSRF_SECRET: z.string().min(32),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).default(900),
   REFRESH_TOKEN_TTL_SECONDS: z.coerce.number().int().min(300).default(604_800),
+  UPLOADS_DIR: z.string().min(1).default('/app/uploads'),
 });
 
 export type Env = z.infer<typeof envSchema>;

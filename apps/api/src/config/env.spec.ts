@@ -18,6 +18,7 @@ describe('loadEnv (api)', () => {
       LOG_LEVEL: 'info',
       ACCESS_TOKEN_TTL_SECONDS: 900,
       REFRESH_TOKEN_TTL_SECONDS: 604_800,
+      UPLOADS_DIR: '/app/uploads',
     });
   });
 

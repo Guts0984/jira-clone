@@ -21,7 +21,10 @@ deduplicate (ch. 9, 15).
   user's file name is only displayed (#58). Never served as static files.
 - **File first, then database; compensate (#31):** if saving the details fails, delete the file. A crash between the
   two steps leaves an orphan → files older than a day that no row references are deleted by a manual cleanup procedure (the scheduled job W6 was cut, #96).
-  Deleting an attachment: row first, then file; a failed file delete is also picked up by W6.
+  Deleting an attachment: row first, then file; a failed file delete leaves an orphan for the same procedure.
+  **Manual orphan cleanup:** list `storage_key` from `attachments` (and stored import files once B14 exists), list files
+  in `/app/uploads` older than 24 h (`find /app/uploads -type f -mmin +1440`), delete the files not in the list. The age
+  limit skips uploads that are written but not committed yet.
 - **Transactional outbox (#10):** the change and an `outbox_messages` row commit together. The **worker** relays them
   (`FOR UPDATE SKIP LOCKED`), so the API never talks to Redis (#68) and keeps working when Redis is down.
 - **Lost jobs (#66):** Redis AOF, fsync every second. The consumer sets `processed_at` when the job's work is done; the
