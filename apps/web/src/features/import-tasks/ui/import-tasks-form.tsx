@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { FileSpreadsheet, Upload } from 'lucide-react';
+import { Download, FileSpreadsheet, Upload } from 'lucide-react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { ApiError } from '@/api/api-error';
@@ -74,6 +74,14 @@ export function ImportTasksForm({
             {mutation.isPending ? 'Uploading…' : 'Start import'}
           </Button>
         </form>
+        <a
+          href="/sample-tasks.csv"
+          download
+          className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
+        >
+          <Download className="size-4" aria-hidden />
+          Download a sample CSV
+        </a>
       </CardContent>
     </Card>
   );
