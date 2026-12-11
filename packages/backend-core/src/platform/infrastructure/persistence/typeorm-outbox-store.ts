@@ -34,4 +34,10 @@ export class TypeOrmOutboxStore implements OutboxStore {
       [id],
     );
   }
+
+  async markProcessed(id: string): Promise<void> {
+    await this.unitOfWork
+      .manager()
+      .query(`UPDATE outbox_messages SET processed_at = now() WHERE id = $1`, [id]);
+  }
 }

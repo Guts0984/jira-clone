@@ -23,7 +23,12 @@ export class BullMqMessageBus implements MessageBus {
 
   async publish(message: OutboxMessage): Promise<void> {
     const queue = this.queues.get(ROUTES[message.type]!)!;
-    await queue.add(message.type, message.payload, { jobId: message.id });
+    await queue.add(message.type, message.payload, {
+      jobId: message.id,
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 1000 },
+      removeOnFail: true,
+    });
   }
 
   async close(): Promise<void> {

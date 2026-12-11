@@ -23,3 +23,9 @@ export {
 export { TypeOrmOutboxStore } from './infrastructure/persistence/typeorm-outbox-store.js';
 export { BullMqMessageBus } from './infrastructure/queue/bullmq-message-bus.js';
 export { QUEUES, type QueueName } from './infrastructure/queue/queues.js';
+export {
+  type MessageHandler,
+  NoMessageHandler,
+  ProcessMessage,
+} from './application/process-message.js';
+export { BullMqConsumer } from './infrastructure/queue/bullmq-consumer.js';

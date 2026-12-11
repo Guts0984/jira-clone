@@ -188,3 +188,12 @@ Format:
 - Verified: integration tests with real PostgreSQL and Redis; end-to-end member removal on the dev stack.
 - Corrected: BullMQ waits instead of failing while Redis is down → relay checks the connection first.
 - Rejected by the author: comments in code — all comments removed project-wide.
+
+## W3
+- AI produced: `UnassignTasksOfRemovedMember` policy, `findIdsAssignedTo`, `ProcessMessage` + `markProcessed`,
+  `BullMqConsumer`, BullMQ job retry options, worker `ProjectManagementModule` wiring, 3 integration tests.
+- Verified: lint, typecheck, unit tests, backend-core integration tests (19), and on the dev stack removing a member
+  unassigned their task with one activity row and a processed outbox row.
+- Corrected: nothing after the first run.
+- Rejected: one transaction for all tasks (breaks one aggregate per transaction, #8); BullMQ code in the worker (all
+  queue code stays in backend-core).

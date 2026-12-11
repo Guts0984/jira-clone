@@ -35,18 +35,18 @@ BullMQ Job Ids / Deduplication; retrying failing jobs.
 **Done when:** AC11 (enqueue-failure part) green.
 **Review focus:** what happens if the process dies between `add` and "mark published".
 
-### W3 — Policy: unassign tasks of a removed member `[ ]`
+### W3 — Policy: unassign tasks of a removed member `[~]`
 **Depends on:** W2, B8
 **Read first:** book ch. 9 (saga: event → command, eventual consistency), ch. 12 (policies).
 **Scope:**
-- [ ] Consumer for `MemberRemoved` → `UnassignTasksOfRemovedMember` use case: query task ids assigned to the user in that
+- [x] Consumer for `MemberRemoved` → `UnassignTasksOfRemovedMember` use case: query task ids assigned to the user in that
   project; for **each task, its own transaction**: load → `task.unassign(reason: member removed)` → save with version
   (on version conflict: reload and retry a few times) → `TaskUnassigned` lands in the activity log.
-- [ ] Idempotent: already-unassigned tasks are skipped; re-delivery changes nothing. If the user was re-added before the
+- [x] Idempotent: already-unassigned tasks are skipped; re-delivery changes nothing. If the user was re-added before the
   policy ran, skip (check current membership first) — note this rule in the UL scenarios.
-- [ ] Tests: remove member with 3 assigned tasks → eventually all unassigned + 3 activity rows; duplicate delivery → no
+- [x] Tests: remove member with 3 assigned tasks → eventually all unassigned + 3 activity rows; duplicate delivery → no
   extra rows; concurrent task edit → retried, no lost update.
-- [ ] UI note for F7: after removal, show "tasks will be unassigned shortly".
+- [x] UI note for F7: after removal, show "tasks will be unassigned shortly".
 **Done when:** tests green; decision #8 demonstrated end to end.
 **Review focus:** why this is eventually consistent and why that is acceptable.
 

@@ -57,4 +57,14 @@ export class TypeOrmTaskQueries implements TaskQueries {
       updatedAt: row.updated_at,
     };
   }
+
+  async findIdsAssignedTo(projectId: string, userId: string): Promise<string[]> {
+    const rows = await this.unitOfWork.manager().query<{ id: string }[]>(
+      `SELECT id FROM tasks
+       WHERE project_id = $1 AND assignee_id = $2 AND deleted_at IS NULL
+       ORDER BY id`,
+      [projectId, userId],
+    );
+    return rows.map((row) => row.id);
+  }
 }

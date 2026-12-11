@@ -17,6 +17,7 @@ export type TaskView = {
 
 export interface TaskQueries {
   findById(projectId: string, taskId: string): Promise<TaskView | null>;
+  findIdsAssignedTo(projectId: string, userId: string): Promise<string[]>;
 }
 
 export const TASK_QUERIES = Symbol('TASK_QUERIES');
