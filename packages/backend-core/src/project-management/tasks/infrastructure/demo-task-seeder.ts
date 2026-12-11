@@ -1,3 +1,5 @@
+import { PRIORITIES } from '../domain/priority.js';
+import { TASK_STATUSES } from '../domain/task-status.js';
 import type { TypeOrmUnitOfWork } from '../../../platform/infrastructure/persistence/typeorm-unit-of-work.js';
 
 export class DemoTaskSeeder {
@@ -21,8 +23,8 @@ export class DemoTaskSeeder {
               (ARRAY['login page', 'API docs', 'billing', 'onboarding', 'search', 'settings', 'dashboard',
                      'emails'])[1 + (g / 6) % 8] || ' #' || g,
               CASE WHEN g % 4 = 0 THEN 'Details for task ' || g ELSE '' END,
-              (ARRAY['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'])[1 + g % 4],
-              (ARRAY['LOW', 'MEDIUM', 'HIGH', 'URGENT'])[1 + (g * 7) % 4],
+              ($3::text[])[1 + g % cardinality($3::text[])],
+              ($4::text[])[1 + (g * 7) % cardinality($4::text[])],
               CASE WHEN g % 5 = 0 THEN NULL ELSE members.ids[1 + g % array_length(members.ids, 1)] END,
               CASE WHEN g % 3 = 0 THEN NULL ELSE current_date + (g % 120 - 30) END,
               1,
@@ -31,7 +33,7 @@ export class DemoTaskSeeder {
        FROM generate_series(1, $2::int) AS g,
             (SELECT array_agg(user_id ORDER BY user_id) AS ids FROM project_members
              WHERE project_id = $1 AND role <> 'VIEWER') AS members`,
-      [projectId, missing],
+      [projectId, missing, TASK_STATUSES, PRIORITIES],
     );
     return missing;
   }

@@ -74,7 +74,7 @@ Given/When/Then scenario in D1. PP13 and PP16 accepted as decisions #34 and #35 
 | PP11 | Bad file: rejected at request, or accepted then *Import Failed*? | Decided #29 | Size/type/header/encoding rejected at request; row errors reported during processing. |
 | PP12 | Activity for 10 000 imported tasks? | Decided #30 | One *Task Created* entry per task, tagged with the import; the view groups them. |
 | PP13 | Rights revoked or project archived during an import? | Decided #34 | Checked before each batch → *Import Failed*; imported tasks stay. |
-| PP14 | File stored but its details not saved (orphan file)? | Decided #31 | Remove the file on failure + scheduled orphan cleanup (W6). |
+| PP14 | File stored but its details not saved (orphan file)? | Decided #31 | Remove the file on failure + orphan cleanup (manual since #96, W6 cut). |
 | PP15 | Comments/files of a deleted task? | Decided #32 | Hidden together with the task; no separate events. |
 | PP16 | Change made while the actor is being removed? | Decided #35 | Read lock on the actor's membership during the change. |
 | PP17 | "Add member by email" reveals whether an email is registered. | Decided #33 | Accept: only Owner/Admin can try. Log in still reveals nothing; register does (#63). |

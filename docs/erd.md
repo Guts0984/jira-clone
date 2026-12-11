@@ -155,7 +155,7 @@ Deleting a comment deletes the row (soft delete is only required for tasks). "Ed
 | storage_key | text | NN, UQ. Random; the only name used on disk (no path traversal) |
 | version | int | NN |
 
-Deleting an attachment deletes the row, then the file. If deleting the file fails, the orphan cleanup removes it later (#31).
+Deleting an attachment deletes the row, then the file. If deleting the file fails, the file stays as an orphan; the manual cleanup in ADR 0005 removes it (#31, #96).
 
 **`activity_logs`**: one row per domain event, written in the same transaction as the change (#17).
 | Column | Type | Rules |
@@ -213,7 +213,7 @@ has no way to change activity. Identity events (log in, refresh) aren't project 
 | attempts | int | NN, default 0 |
 | last_error | text | |
 
-No `updated_at`. Processed rows older than 7 days are removed by the maintenance job (W6).
+No `updated_at`. Processed rows are kept: the maintenance job (W6) was cut (#96).
 
 ---
 

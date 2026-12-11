@@ -229,3 +229,4 @@ Format:
 - Corrected: e2e waited on a heading that the board card also has → wait for the URL; direct PATCH in the test needed the `Origin`
   header (same-origin CSRF check); the suite hit the Nginx auth limit → saved session instead of a login per test.
 - Rejected: `@dnd-kit/react` (0.x, not stable), raising the Nginx limit for tests.
+- Review round 1: copied constants in DTOs and SQL replaced by domain exports; OpenAPI unchanged, all tests green.

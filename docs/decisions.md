@@ -39,7 +39,7 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 28 | Viewer as assignee | **Allowed**: any project member may be the assignee; a role change to Viewer keeps assignments (PP9). |
 | 29 | Bad CSV file | Size, type, header and encoding are checked at request (rejected, no import created); row errors are reported during processing (PP11). |
 | 30 | Activity for imports | One *Task Created* activity entry per imported task, tagged with the import; the view may group them (PP12). |
-| 31 | Orphan files | Remove the stored file if saving its details fails + scheduled orphan cleanup (PP14, W6). |
+| 31 | Orphan files | Remove the stored file if saving its details fails + orphan cleanup. The scheduled job (W6) was cut by #96: cleanup is a manual procedure described in ADR 0005. |
 | 32 | Deleted task's comments/files | Hidden together with the soft-deleted task; no separate events (PP15). |
 | 33 | Add member by email | Accepted that it reveals whether an email is registered (only Owner/Admin can try); log in reveals nothing (PP17). *Corrected in D4 (#63): register can't hide existing emails.* |
 | 34 | Import vs revoked rights | Before each batch the import process re-checks the requester's role and project state; if rights are gone or the project is archived → import `FAILED` with a reason; already-imported tasks stay. *(was P7; PP13)* |
@@ -104,6 +104,7 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 93 | Web API client | `openapi-fetch` typed by `@app/contracts` `paths`. Browser: our own `fetch` passed to `createClient` adds `X-CSRF-Token` on unsafe methods and does a single-flight `/auth/refresh` on 401 + one retry; refresh failure → `queryClient.clear()` + `/login`. Server: `server-only` module, base URL `API_INTERNAL_URL` = backend origin (`http://backend:3000`), `redirect: 'error'`. `@app/contracts` exports its TS source for types (no build step for the web). Chosen in F2. |
 | 94 | Logged-out redirect (`proxy.ts`) | Checks the `csrf_token` cookie, which lives as long as the session, not `access_token` (gone after 15 min while the refresh token still works, #92). Optimistic only; the API still checks every request. Protected pages get `Cache-Control: no-store` so the back button after logout reloads and redirects. |
 | 95 | `helpers` segment | Chosen by the author in F4: the FSD `lib` segment is named `helpers` everywhere in `apps/web` (`src/helpers`, `<slice>/helpers`); "lib" reads as "third-party library". shadcn's `components.json` aliases point there too. |
+| 96 | Scope cut (after F6) | Chosen by the author: **cut** B11 comments, W6 maintenance jobs (orphan cleanup only described in ADR 0005), F11 a11y/responsive pass (screens are still checked as built, #89). **Shrunk**: B12 (AC09 rules kept, no extra VOs, simple compensation), F8 attachments only, B13/F9 simple activity feed. CSV import (B14, W4, W5, F10) goes first and is not shrunk. Comment endpoints are listed as unfinished in the README. Status `[-]` = cut. |
 
 ## Facts from current docs that change the assignment's wording
 

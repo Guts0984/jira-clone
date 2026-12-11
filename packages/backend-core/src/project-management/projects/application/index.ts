@@ -15,5 +15,5 @@ export {
   type ProjectView,
 } from './ports/out/project-queries.js';
 export { ProjectPermissions, type ProjectAction } from '../domain/project-permissions.js';
-export { ROLES, type Role } from '../domain/role.js';
+export { GRANTABLE_ROLES, type GrantableRole, ROLES, type Role } from '../domain/role.js';
 export { ProjectIsArchived, ProjectNotFound, RoleNotAllowed } from '../domain/errors.js';

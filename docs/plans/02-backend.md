@@ -184,43 +184,38 @@ isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
 
 ## B-E · Activity, comments, attachments (stage 5)
 
-### B13 — Activity feed (query side) `[ ]`
+### B13 — Activity feed (simple) `[ ]`
 **Depends on:** B6
-**Read first:** book ch. 7 (audit log alternatives), ch. 8 (read models).
-**Scope:**
-- [ ] `GET /projects/:projectId/activity` paginated, newest first, stable order, optional entity filter; reads
-  `activity_logs` (written by the UoW since B2) — no recorder service.
-- [ ] Event → human-readable label mapping (in the UL) for the API response; metadata contains no secrets.
-- [ ] No update/delete endpoints; test that the DB rejects UPDATE/DELETE on `activity_logs`.
-**Done when:** e2e green.
+**Read first:** book ch. 8 (read models).
+**Scope (kept simple, #96):**
+- [ ] `GET /projects/:projectId/activity`: paginated (`page`, `limit` ≤ 100, `items`, `total`), newest first with an `id`
+  tie-breaker; one query port straight to `activity_logs` joined with users for the actor name. Any member may read.
+- [ ] Response item: `id, action` (event name as stored), `entityId, actor { userId, displayName } | null, createdAt`.
+  No metadata in the response, no entity filter, no label mapping on the server (the web maps action → text).
+- [ ] No update/delete endpoints (the append-only trigger and its test exist since B2).
+- [ ] One HTTP integration test: member sees newest first; outsider → 404.
+**Done when:** that test is green.
 
-### B11 — Comments `[ ]`
-**Depends on:** B9
-**Read first:** book ch. 6; ADR 0008 (the book would use a transaction script here — be ready to explain decision #16).
-**Scope:**
-- [ ] `Comment` aggregate (body VO, author, taskId, projectId), rules: edit/delete own; Owner/Admin delete any; Viewer none;
-  task must belong to project (404 otherwise); archived → no mutations. Events `CommentAdded/Edited/Deleted`.
-- [ ] Migration, repository, use cases (list = query side, create, edit, delete), controllers, OpenAPI.
-- [ ] Tests: unit rules + e2e permissions.
-**Done when:** e2e green.
+### B11 — Comments `[-]`
+Cut by the author (#96). Assignment §11 allows cutting comments. The comment endpoints of assignment §8 stay
+unimplemented and are listed as unfinished in the README "Known limitations" (Q4).
 
-### B12 — Attachments + storage port `[ ]`
+### B12 — Attachments + storage port (shrunk) `[ ]`
 **Depends on:** B9
-**Read first:** book ch. 5 (transactional behaviour across two stores, compensation); OWASP File Upload + HTTP Headers
-cheat sheets; NestJS file-upload docs; Node `fs` streams.
-**Scope:**
-- [ ] `FileStorage` port (`put(stream) → key`, `get(key) → stream`, `delete(key)`, `list()`), filesystem adapter on
-  `uploads_data` (random keys, no user input in paths, resolved-path check against root).
-- [ ] `Attachment` aggregate (metadata VOs: `FileName` sanitized for display, `MimeType` allowlist, `FileSize` ≤ 10 MiB).
-- [ ] Upload: Nginx + multer limits, allowlist PDF/PNG/JPEG by extension **and** magic bytes.
-- [ ] Compensation (book ch. 5, "DB + another store" is a distributed transaction): write file → save aggregate in UoW;
-  DB failure → delete file; delete flow: mark deleted in DB → delete file; leftovers handled by W6 orphan cleanup.
-  Document in ADR 0005.
-- [ ] Download: authorization first, stream with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`.
-  Delete: uploader or Owner/Admin. Events `AttachmentUploaded/Deleted`.
-- [ ] Tests: AC09 (forbidden type, oversize, spoofed extension rejected; outsider download → 404), compensation test.
+**Read first:** book ch. 5 (two stores, compensation); OWASP File Upload cheat sheet; NestJS file-upload docs.
+**Scope (shrunk, #96 — security rules of AC09 are not shrunk):**
+- [ ] `FileStorage` port (`put(stream) → key`, `get(key) → stream`, `delete(key)`), filesystem adapter on
+  `uploads_data` (random keys, no user input in paths). The import (B14) reuses this port.
+- [ ] `Attachment` aggregate with the checks inside it: allowed type PDF/PNG/JPEG, size ≤ 10 MiB, display file name
+  sanitized. Plain fields are fine, no extra VOs unless needed.
+- [ ] Upload: multer size limit + allowlist by extension **and** magic bytes; Nginx `client_max_body_size`.
+- [ ] Compensation, simple: write file → save in UoW; DB failure → delete the file. Delete: mark deleted in DB → delete
+  file. Orphan cleanup is **described only** (no job, W6 cut) in ADR 0005.
+- [ ] Endpoints: list, upload, download (authorize first; `Content-Disposition: attachment`, `nosniff`), delete
+  (uploader or Owner/Admin). Archived project → 409. Events `AttachmentUploaded/Deleted`.
+- [ ] Tests: AC09 only (forbidden type, oversize, renamed .exe rejected; outsider download → 404).
 **Done when:** AC09 green.
-**Review focus:** path traversal impossibility; compensation order.
+**Review focus:** no path traversal; compensation order.
 
 ## B-F · Imports, API side (stage 5)
 

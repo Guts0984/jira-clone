@@ -12,35 +12,39 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
+import {
+  DEFAULT_PRIORITY,
+  DUE_DATE_FORMAT,
+  PRIORITIES,
+  type Priority,
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_SORT_FIELDS,
+  TASK_STATUSES,
+  TASK_TITLE_MAX_LENGTH,
+  type TaskStatus,
+} from '@app/backend-core';
 import { PageQueryDto } from './page.dto.js';
 
-const STATUSES = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'] as const;
-const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
-const SORTS = ['createdAt', 'updatedAt', 'dueDate', 'priority', 'title'] as const;
-const SORT_VALUES = SORTS.flatMap((field) => [field, `-${field}`]);
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const SORT_VALUES = TASK_SORT_FIELDS.flatMap((field) => [field, `-${field}`]);
 const ASSIGNEE_FILTER = /^(none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
-
-type Status = (typeof STATUSES)[number];
-type Priority = (typeof PRIORITIES)[number];
 
 const commaList = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.split(',').filter(Boolean) : value;
 
 export class CreateTaskDto {
-  @ApiProperty({ minLength: 1, maxLength: 150, example: 'Design the login page' })
+  @ApiProperty({ minLength: 1, maxLength: TASK_TITLE_MAX_LENGTH, example: 'Design the login page' })
   @IsString()
   @MinLength(1)
-  @MaxLength(150)
+  @MaxLength(TASK_TITLE_MAX_LENGTH)
   title!: string;
 
-  @ApiPropertyOptional({ maxLength: 5000 })
+  @ApiPropertyOptional({ maxLength: TASK_DESCRIPTION_MAX_LENGTH })
   @IsOptional()
   @IsString()
-  @MaxLength(5000)
+  @MaxLength(TASK_DESCRIPTION_MAX_LENGTH)
   description?: string;
 
-  @ApiPropertyOptional({ enum: PRIORITIES, default: 'MEDIUM' })
+  @ApiPropertyOptional({ enum: PRIORITIES, default: DEFAULT_PRIORITY })
   @IsOptional()
   @IsIn(PRIORITIES)
   priority?: Priority;
@@ -52,7 +56,7 @@ export class CreateTaskDto {
 
   @ApiPropertyOptional({ example: '2026-12-31', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @Matches(DATE)
+  @Matches(DUE_DATE_FORMAT)
   dueDate?: string;
 }
 
@@ -62,17 +66,17 @@ export class EditTaskDto {
   @Min(1)
   version!: number;
 
-  @ApiPropertyOptional({ minLength: 1, maxLength: 150 })
+  @ApiPropertyOptional({ minLength: 1, maxLength: TASK_TITLE_MAX_LENGTH })
   @IsOptional()
   @IsString()
   @MinLength(1)
-  @MaxLength(150)
+  @MaxLength(TASK_TITLE_MAX_LENGTH)
   title?: string;
 
-  @ApiPropertyOptional({ maxLength: 5000 })
+  @ApiPropertyOptional({ maxLength: TASK_DESCRIPTION_MAX_LENGTH })
   @IsOptional()
   @IsString()
-  @MaxLength(5000)
+  @MaxLength(TASK_DESCRIPTION_MAX_LENGTH)
   description?: string;
 
   @ApiPropertyOptional({ enum: PRIORITIES })
@@ -92,14 +96,14 @@ export class EditTaskDto {
 
   @ApiPropertyOptional({ type: String, nullable: true, example: '2026-12-31' })
   @ValidateIf((dto: EditTaskDto) => dto.dueDate !== undefined && dto.dueDate !== null)
-  @Matches(DATE)
+  @Matches(DUE_DATE_FORMAT)
   dueDate?: string | null;
 }
 
 export class ChangeTaskStatusDto {
-  @ApiProperty({ enum: STATUSES })
-  @IsIn(STATUSES)
-  status!: Status;
+  @ApiProperty({ enum: TASK_STATUSES })
+  @IsIn(TASK_STATUSES)
+  status!: TaskStatus;
 
   @ApiProperty({ minimum: 1 })
   @IsInt()
@@ -119,8 +123,8 @@ export class ListTasksQueryDto extends PageQueryDto {
   @ApiPropertyOptional({ description: 'Comma-separated, e.g. TODO,IN_PROGRESS' })
   @IsOptional()
   @Transform(commaList)
-  @IsIn(STATUSES, { each: true })
-  status?: Status[];
+  @IsIn(TASK_STATUSES, { each: true })
+  status?: TaskStatus[];
 
   @ApiPropertyOptional({ description: 'Comma-separated, e.g. HIGH,URGENT' })
   @IsOptional()
@@ -155,7 +159,7 @@ export class TaskAssigneeDto {
 export class TaskSummaryDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() title!: string;
-  @ApiProperty({ enum: STATUSES }) status!: Status;
+  @ApiProperty({ enum: TASK_STATUSES }) status!: TaskStatus;
   @ApiProperty({ enum: PRIORITIES }) priority!: Priority;
   @ApiProperty({ type: TaskAssigneeDto, nullable: true }) assignee!: TaskAssigneeDto | null;
   @ApiProperty({ type: String, nullable: true, example: '2026-12-31' }) dueDate!: string | null;

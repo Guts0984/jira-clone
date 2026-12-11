@@ -1,34 +1,35 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { DISPLAY_NAME_MAX_LENGTH, EMAIL_MAX_LENGTH, PasswordPolicy } from '@app/backend-core';
 import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterDto {
-  @ApiProperty({ example: 'ann@example.com', maxLength: 254 })
+  @ApiProperty({ example: 'ann@example.com', maxLength: EMAIL_MAX_LENGTH })
   @IsEmail()
-  @MaxLength(254)
+  @MaxLength(EMAIL_MAX_LENGTH)
   email!: string;
 
-  @ApiProperty({ minLength: 15, maxLength: 128 })
+  @ApiProperty({ minLength: PasswordPolicy.minLength, maxLength: PasswordPolicy.maxLength })
   @IsString()
-  @MinLength(15)
-  @MaxLength(128)
+  @MinLength(PasswordPolicy.minLength)
+  @MaxLength(PasswordPolicy.maxLength)
   password!: string;
 
-  @ApiProperty({ example: 'Ann', minLength: 1, maxLength: 100 })
+  @ApiProperty({ example: 'Ann', minLength: 1, maxLength: DISPLAY_NAME_MAX_LENGTH })
   @IsString()
   @MinLength(1)
-  @MaxLength(100)
+  @MaxLength(DISPLAY_NAME_MAX_LENGTH)
   displayName!: string;
 }
 
 export class LoginDto {
-  @ApiProperty({ example: 'ann@example.com', maxLength: 254 })
+  @ApiProperty({ example: 'ann@example.com', maxLength: EMAIL_MAX_LENGTH })
   @IsEmail()
-  @MaxLength(254)
+  @MaxLength(EMAIL_MAX_LENGTH)
   email!: string;
 
-  @ApiProperty({ maxLength: 128 })
+  @ApiProperty({ maxLength: PasswordPolicy.maxLength })
   @IsString()
-  @MaxLength(128)
+  @MaxLength(PasswordPolicy.maxLength)
   password!: string;
 }
 

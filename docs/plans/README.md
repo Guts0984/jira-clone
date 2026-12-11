@@ -4,7 +4,7 @@ Plans are grouped **by part**; work is executed **feature by feature** in the or
 Claude Code takes the first `[ ]` item, finishes it, writes `docs/review-notes/<ID>.md`, marks it `[~]`, and **stops**
 for review (decision #1). After you commit, say `next`.
 
-Status: `[ ]` todo · `[~]` awaiting review · `[x]` approved · `[!]` blocked
+Status: `[ ]` todo · `[~]` awaiting review · `[x]` approved · `[!]` blocked · `[-]` cut (#96)
 
 | File | Part |
 |---|---|
@@ -65,34 +65,34 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 31. [x] F5 Task list/board, SSR hydration, URL filters
 32. [~] F6 Task forms, optimistic status change, drag-and-drop ◆
 
-**Stage 5 — Collaboration & import (≈4 days)**
+**Stage 5 — Import, attachments, activity (scope cut by the author, #96)**
 
-*Slice: Activity*
-33. [ ] B13 Activity feed (query side)
-34. [ ] F9 Activity view
+*Slice: CSV import (first)*
+33. [ ] B12 Attachments + storage port (shrunk: the storage port is needed by the import)
+34. [ ] B14 Request import + outbox + progress endpoint
+35. [ ] W4 CSV import process manager
+36. [ ] W5 Crash/retry proof
+37. [ ] F10 CSV import UI ◆
 
-*Slice: Comments & attachments*
-35. [ ] B11 Comments
-36. [ ] B12 Attachments + storage port
-37. [ ] F8 Comments & attachments UI
+*Slice: Attachments & activity*
+38. [ ] F8 Attachments UI (shrunk: no comments)
+39. [ ] B13 Activity feed (simple)
+40. [ ] F9 Activity view (simple)
 
-*Slice: CSV import*
-38. [ ] B14 Request import + outbox + progress endpoint
-39. [ ] W4 CSV import process manager
-40. [ ] W5 Crash/retry proof
-41. [ ] W6 Maintenance jobs (orphans)
-42. [ ] F10 CSV import UI ◆
+*Cut (#96)*
+- [-] B11 Comments
+- [-] W6 Maintenance jobs — orphan cleanup only described in ADR 0005 (B12)
+- [-] F11 Accessibility & responsive pass — each screen is still checked when it is built
 
 **Stage 6 — Hardening & defense (≈3 days)**
-43. [ ] F11 Accessibility & responsive pass
-44. [ ] Q1 Acceptance matrix & gap tests
-45. [ ] Q2 Security review pass
-46. [ ] Q3 Docker failure labs (runbook, incl. Nginx rate-limit lab)
-47. [ ] Q4 Documentation completion
-48. [ ] Q5 Defense preparation ◆
+41. [ ] Q1 Acceptance matrix & gap tests
+42. [ ] Q2 Security review pass
+43. [ ] Q3 Docker failure labs (runbook, incl. Nginx rate-limit lab)
+44. [ ] Q4 Documentation completion
+45. [ ] Q5 Defense preparation ◆
 
-If time runs short, agree with the mentor to trim comments/UI polish (B11, F8, F11) — never DDD/FSD, permissions,
-transactions, Docker, or worker recovery (assignment §11).
+Cut with the author (#96): comments (B11), maintenance jobs (W6), the separate a11y/responsive pass (F11). Never cut:
+DDD/FSD, permissions, transactions, Docker, worker recovery (assignment §11).
 
 ## Acceptance criteria → where they are proven
 
@@ -112,4 +112,4 @@ transactions, Docker, or worker recovery (assignment §11).
 | AC12 container recreation + backup | Q3 labs 1–3 |
 | AC13 fresh clone + CI | I5 (lint only, #75), Q4 |
 | AC14 architecture lint | I6 |
-| AC15 archived project + nested resources | B6, B9, B11, B12 |
+| AC15 archived project + nested resources | B6, B9, B12 |

@@ -27,7 +27,7 @@ explain and change every line **without AI** at the defense, so you implement **
    and **STOP**. Wait for the user ("approved", "next", or change requests).
 7. Change requests from review are handled inside the same subpart (it stays `[~]`).
 
-Status legend in plans: `[ ]` todo · `[~]` done, awaiting review · `[x]` approved · `[!]` blocked (reason written next to it).
+Status legend in plans: `[ ]` todo · `[~]` done, awaiting review · `[x]` approved · `[!]` blocked (reason written next to it) · `[-]` cut (reason in `docs/decisions.md` #96).
 
 ## 2. Skills to load
 

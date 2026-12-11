@@ -11,7 +11,7 @@ runs the Docker labs, and finishes the documentation.
 - [ ] `docs/acceptance.md`: AC01–AC15 → test file(s) / lab → how to run → current status.
 - [ ] Write any missing tests; ensure integration tests use real PostgreSQL/Redis and are order-independent
   (run with shuffle).
-- [ ] CI: integration and e2e jobs enabled (compose-based e2e for Playwright).
+- [ ] CI stays lint-only (#75); integration and e2e run locally.
 **Done when:** every AC row is green or explicitly marked unfinished with a reason.
 
 ### Q2 — Security review pass `[ ]`
@@ -49,7 +49,7 @@ not published, secrets only in env. Known limitations & trade-offs section.
 - [ ] `docs/erd.md` final (from migrations), `docs/adr/*` updated, `docs/decisions.md` cleaned (P-items accepted or rejected).
 - [ ] `docs/ai-usage.md` summary on top of per-subpart entries.
 - [ ] README: clean clone → env → `docker compose up --build` → migrations → seed → tests → backup/restore → troubleshooting;
-  known limitations; next improvements.
+  known limitations (incl. the cut items of #96: comments, orphan-cleanup job, a11y pass); next improvements.
 - [ ] Fresh-clone rehearsal in a temp directory (AC13).
 **Done when:** AC13 demonstrated; CI green.
 

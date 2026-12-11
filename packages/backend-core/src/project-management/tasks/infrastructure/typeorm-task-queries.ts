@@ -7,14 +7,14 @@ import type {
   TaskSummaryView,
   TaskView,
 } from '../application/ports/out/task-queries.js';
-import type { Priority } from '../domain/priority.js';
+import { PRIORITIES, type Priority } from '../domain/priority.js';
 import type { TaskStatus } from '../domain/task-status.js';
 
 const SORT_COLUMNS: Record<TaskSortField, string> = {
   createdAt: 't.created_at',
   updatedAt: 't.updated_at',
   dueDate: 't.due_date',
-  priority: "array_position(ARRAY['LOW', 'MEDIUM', 'HIGH', 'URGENT'], t.priority)",
+  priority: `array_position(ARRAY[${PRIORITIES.map((p) => `'${p}'`).join(', ')}], t.priority)`,
   title: 't.title',
 };
 

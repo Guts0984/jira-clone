@@ -1,7 +1,10 @@
 export { Project } from './projects/domain/project.js';
 export { Member } from './projects/domain/member.js';
-export { ProjectName } from './projects/domain/project-name.js';
-export { ProjectDescription } from './projects/domain/project-description.js';
+export { PROJECT_NAME_MAX_LENGTH, ProjectName } from './projects/domain/project-name.js';
+export {
+  PROJECT_DESCRIPTION_MAX_LENGTH,
+  ProjectDescription,
+} from './projects/domain/project-description.js';
 export {
   AlreadyMember,
   InvalidProjectInput,
@@ -17,9 +20,9 @@ export { TypeOrmProjectRepository } from './projects/infrastructure/typeorm-proj
 export { TypeOrmProjectQueries } from './projects/infrastructure/typeorm-project-queries.js';
 export { IdentityMemberCandidates } from './projects/infrastructure/identity-member-candidates.js';
 export { Task, type TaskChanges } from './tasks/domain/task.js';
-export { TaskTitle } from './tasks/domain/task-title.js';
-export { TaskDescription } from './tasks/domain/task-description.js';
-export { DueDate } from './tasks/domain/due-date.js';
+export { TASK_TITLE_MAX_LENGTH, TaskTitle } from './tasks/domain/task-title.js';
+export { TASK_DESCRIPTION_MAX_LENGTH, TaskDescription } from './tasks/domain/task-description.js';
+export { DUE_DATE_FORMAT, DueDate } from './tasks/domain/due-date.js';
 export { TASK_STATUSES, type TaskStatus, canTransition } from './tasks/domain/task-status.js';
 export { PRIORITIES, type Priority, DEFAULT_PRIORITY } from './tasks/domain/priority.js';
 export {

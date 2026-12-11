@@ -20,7 +20,7 @@ deduplicate (ch. 9, 15).
 - **Storage port** (`FileStorage`) with a filesystem adapter on the `uploads_data` volume; random storage keys; the
   user's file name is only displayed (#58). Never served as static files.
 - **File first, then database; compensate (#31):** if saving the details fails, delete the file. A crash between the
-  two steps leaves an orphan → the maintenance job deletes files older than a day that no row references (W6).
+  two steps leaves an orphan → files older than a day that no row references are deleted by a manual cleanup procedure (the scheduled job W6 was cut, #96).
   Deleting an attachment: row first, then file; a failed file delete is also picked up by W6.
 - **Transactional outbox (#10):** the change and an `outbox_messages` row commit together. The **worker** relays them
   (`FOR UPDATE SKIP LOCKED`), so the API never talks to Redis (#68) and keeps working when Redis is down.
@@ -35,5 +35,5 @@ deduplicate (ch. 9, 15).
 ## Consequences
 - + "Saved but never sent" and "sent but lost" both recover automatically (AC11).
 - + Duplicates are harmless by design; we promise **at-least-once**, never exactly-once.
-- − More moving parts: relay, re-send, orphan cleanup. Each needs an integration test (W2, W5, W6).
+- − More moving parts: relay, re-send, orphan cleanup. Relay and re-send have integration tests (W2, W5); orphan cleanup is manual (#96).
 - − A re-send may run a job twice. Correctness relies on the idempotency checks above.

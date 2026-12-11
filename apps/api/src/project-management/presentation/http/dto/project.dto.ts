@@ -10,21 +10,25 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import {
+  PROJECT_DESCRIPTION_MAX_LENGTH,
+  PROJECT_NAME_MAX_LENGTH,
+  ROLES,
+  type Role,
+} from '@app/backend-core';
 import { PageQueryDto } from './page.dto.js';
 
-const ROLES = ['OWNER', 'ADMIN', 'MEMBER', 'VIEWER'] as const;
-
 export class CreateProjectDto {
-  @ApiProperty({ example: 'Website redesign', minLength: 1, maxLength: 100 })
+  @ApiProperty({ example: 'Website redesign', minLength: 1, maxLength: PROJECT_NAME_MAX_LENGTH })
   @IsString()
   @MinLength(1)
-  @MaxLength(100)
+  @MaxLength(PROJECT_NAME_MAX_LENGTH)
   name!: string;
 
-  @ApiPropertyOptional({ maxLength: 5000 })
+  @ApiPropertyOptional({ maxLength: PROJECT_DESCRIPTION_MAX_LENGTH })
   @IsOptional()
   @IsString()
-  @MaxLength(5000)
+  @MaxLength(PROJECT_DESCRIPTION_MAX_LENGTH)
   description?: string;
 }
 
@@ -34,17 +38,17 @@ export class UpdateProjectDto {
   @Min(1)
   version!: number;
 
-  @ApiPropertyOptional({ minLength: 1, maxLength: 100 })
+  @ApiPropertyOptional({ minLength: 1, maxLength: PROJECT_NAME_MAX_LENGTH })
   @IsOptional()
   @IsString()
   @MinLength(1)
-  @MaxLength(100)
+  @MaxLength(PROJECT_NAME_MAX_LENGTH)
   name?: string;
 
-  @ApiPropertyOptional({ maxLength: 5000 })
+  @ApiPropertyOptional({ maxLength: PROJECT_DESCRIPTION_MAX_LENGTH })
   @IsOptional()
   @IsString()
-  @MaxLength(5000)
+  @MaxLength(PROJECT_DESCRIPTION_MAX_LENGTH)
   description?: string;
 
   @ApiPropertyOptional({
@@ -72,7 +76,7 @@ export class ProjectDto {
   @ApiProperty() description!: string;
   @ApiProperty() archived!: boolean;
   @ApiProperty({ type: String, format: 'date-time', nullable: true }) archivedAt!: Date | null;
-  @ApiProperty({ enum: ROLES }) myRole!: (typeof ROLES)[number];
+  @ApiProperty({ enum: ROLES }) myRole!: Role;
   @ApiProperty() version!: number;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt!: Date;
   @ApiProperty({ type: String, format: 'date-time' }) updatedAt!: Date;

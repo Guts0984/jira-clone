@@ -1,5 +1,5 @@
-export { Email } from './users/domain/email.js';
-export { DisplayName } from './users/domain/display-name.js';
+export { EMAIL_MAX_LENGTH, Email } from './users/domain/email.js';
+export { DISPLAY_NAME_MAX_LENGTH, DisplayName } from './users/domain/display-name.js';
 export { PasswordPolicy } from './users/domain/password-policy.js';
 export { User } from './users/domain/user.js';
 export { EmailTaken, InvalidUserInput } from './users/domain/errors.js';

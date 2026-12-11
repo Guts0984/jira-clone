@@ -3,7 +3,7 @@
 Skill: `backend-hexagonal-ddd` (+ `infra-docker-nginx` for Redis/compose). The worker is a separate process
 (`apps/worker`) that reuses domain/application code from `packages/backend-core`; queue consumers are **inbound adapters**
 that call application use cases. Book: ch. 9 (outbox, saga, process manager), ch. 15 ("assume the worst": duplicates,
-crashes, out-of-order delivery). W1–W3 run in the Tasks slice (needed for decision #8); W4–W6 in the Import slice.
+crashes, out-of-order delivery). W1–W3 run in the Tasks slice (needed for decision #8); W4–W5 in the Import slice (W6 cut, #96).
 
 ---
 
@@ -80,10 +80,6 @@ retrying (UnrecoverableError / stop-retrying page).
 - [ ] Script for runbook lab 6 (`docker compose kill worker` during a 10k import, restart, SQL checks).
 **Done when:** AC11 green; lab script works locally.
 
-### W6 — Maintenance jobs: orphan files & import files `[ ]`
-**Depends on:** W4, B12
-**Scope:**
-- [ ] Repeatable BullMQ job (job scheduler API of the installed BullMQ version): list storage keys older than a grace
-  period with no DB row → delete; log counts. Delete import source files after terminal status + retention.
-- [ ] Test with a planted orphan file.
-**Done when:** test green; documented in ADR 0005 and the runbook.
+### W6 — Maintenance jobs `[-]`
+Cut by the author (#96). The orphan-file cleanup that assignment §4 asks to *describe* is written in ADR 0005 (B12)
+as a manual procedure; import source files are kept (README "Known limitations", Q4).
