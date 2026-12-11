@@ -35,7 +35,7 @@ BullMQ Job Ids / Deduplication; retrying failing jobs.
 **Done when:** AC11 (enqueue-failure part) green.
 **Review focus:** what happens if the process dies between `add` and "mark published".
 
-### W3 — Policy: unassign tasks of a removed member `[~]`
+### W3 — Policy: unassign tasks of a removed member `[x]`
 **Depends on:** W2, B8
 **Read first:** book ch. 9 (saga: event → command, eventual consistency), ch. 12 (policies).
 **Scope:**

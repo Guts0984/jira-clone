@@ -158,15 +158,15 @@ isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
 **Done when:** AC03–AC06 green at integration level.
 **Review focus:** the UPDATE statement; how the race with membership removal is prevented.
 
-### B9 — Tasks query side + HTTP `[ ]`
+### B9 — Tasks query side + HTTP `[~]`
 **Depends on:** B8
 **Read first:** book ch. 8 (commands vs read models; commands may return data).
 **Scope:**
-- [ ] `TaskListQuery` port: pagination (`page`, `limit ≤ 100`, `items`, `total`), filters (status, priority, assignee,
-  due range), search (ILIKE or `pg_trgm` — decide with EXPLAIN), sort (createdAt, dueDate, priority, title) **always + id
+- [x] `TaskListQuery` port: pagination (`page`, `limit ≤ 100`, `items`, `total`), filters (status, priority, assignee;
+  no due range — not in `docs/api.md`), search (ILIKE or `pg_trgm` — decide with EXPLAIN), sort (createdAt, dueDate, priority, title) **always + id
   tie-breaker**; reads tables directly into DTOs (no aggregate loading).
-- [ ] Controllers for tasks CRUD + `PATCH …/status` + assign; OpenAPI with 409 examples; contracts regenerated.
-- [ ] E2E (Supertest): AC02 (Viewer can't modify task), AC03/AC04 via HTTP, AC06, AC15 (nested resources check project
+- [x] Controllers for tasks CRUD + `PATCH …/status` + assign (via `PATCH …/:taskId` `assigneeId`, as `docs/api.md`); OpenAPI with 409 examples; contracts regenerated.
+- [x] E2E (Supertest): AC02 (Viewer can't modify task), AC03/AC04 via HTTP, AC06, AC15 (nested resources check project
   membership and task-belongs-to-project).
 **Done when:** listed e2e green.
 **Review focus:** stable ordering; nested resource checks; why queries skip aggregates.

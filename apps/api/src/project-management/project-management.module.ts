@@ -1,6 +1,16 @@
 import { Module } from '@nestjs/common';
 import {
   AddMember,
+  ChangeTaskStatus,
+  CreateTask,
+  DeleteTask,
+  EditTask,
+  GetTask,
+  ListTasks,
+  type TaskDeps,
+  TypeOrmProjectAccess,
+  TypeOrmTaskQueries,
+  TypeOrmTaskRepository,
   ChangeMemberRole,
   CLOCK,
   type Clock,
@@ -27,9 +37,13 @@ import {
 } from '@app/backend-core';
 import { MembersController } from './presentation/http/members.controller.js';
 import { ProjectsController } from './presentation/http/projects.controller.js';
+import { TasksController } from './presentation/http/tasks.controller.js';
+
+const TASK_DEPS = Symbol('TASK_DEPS');
+const TASK_USE_CASES = [ListTasks, GetTask, CreateTask, EditTask, ChangeTaskStatus, DeleteTask];
 
 @Module({
-  controllers: [ProjectsController, MembersController],
+  controllers: [ProjectsController, MembersController, TasksController],
   providers: [
     { provide: CLOCK, useClass: SystemClock },
     {
@@ -98,6 +112,22 @@ import { ProjectsController } from './presentation/http/projects.controller.js';
       useFactory: (u: TypeOrmUnitOfWork, r: ProjectRepository, c: Clock) =>
         new RemoveMember(u, r, c),
     },
+    {
+      provide: TASK_DEPS,
+      inject: [UNIT_OF_WORK, CLOCK],
+      useFactory: (unitOfWork: TypeOrmUnitOfWork, clock: Clock): TaskDeps => ({
+        unitOfWork,
+        tasks: new TypeOrmTaskRepository(unitOfWork),
+        queries: new TypeOrmTaskQueries(unitOfWork),
+        access: new TypeOrmProjectAccess(unitOfWork),
+        clock,
+      }),
+    },
+    ...TASK_USE_CASES.map((UseCase) => ({
+      provide: UseCase,
+      inject: [TASK_DEPS],
+      useFactory: (deps: TaskDeps) => new UseCase(deps),
+    })),
   ],
 })
 export class ProjectManagementModule {}

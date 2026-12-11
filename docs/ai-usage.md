@@ -197,3 +197,11 @@ Format:
 - Corrected: nothing after the first run.
 - Rejected: one transaction for all tasks (breaks one aggregate per transaction, #8); BullMQ code in the worker (all
   queue code stays in backend-core).
+
+## B9
+- AI produced: task list query (filters, search, sort with tie-breaker, paging), `ListTasks`, tasks controller + DTOs,
+  module wiring, contracts regeneration, HTTP integration tests (AC02, AC03, AC04, AC06, AC15).
+- Verified: lint, typecheck, unit tests, both integration suites, contracts check, live calls through Nginx.
+- Corrected: OpenAPI examples needed `summary`; summary mapping without unused vars; restored import paths broken by an
+  undone IDE folder move.
+- Rejected: separate assign endpoint and due-date range filter (not in `docs/api.md`).

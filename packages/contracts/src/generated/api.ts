@@ -180,6 +180,54 @@ export interface paths {
     patch: operations['MembersController_changeRole'];
     trace?: never;
   };
+  '/api/v1/projects/{projectId}/tasks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TasksController_list'];
+    put?: never;
+    post: operations['TasksController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/projects/{projectId}/tasks/{taskId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TasksController_get'];
+    put?: never;
+    post?: never;
+    delete: operations['TasksController_remove'];
+    options?: never;
+    head?: never;
+    patch: operations['TasksController_edit'];
+    trace?: never;
+  };
+  '/api/v1/projects/{projectId}/tasks/{taskId}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['TasksController_changeStatus'];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -270,6 +318,73 @@ export interface components {
       /** @enum {string} */
       role: 'ADMIN' | 'MEMBER' | 'VIEWER';
     };
+    TaskAssigneeDto: {
+      /** Format: uuid */
+      userId: string;
+      displayName: string;
+      /** @description false = former member, unassigned soon */
+      isMember: boolean;
+    };
+    TaskSummaryDto: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      /** @enum {string} */
+      status: 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE';
+      /** @enum {string} */
+      priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+      assignee: components['schemas']['TaskAssigneeDto'] | null;
+      /** @example 2026-12-31 */
+      dueDate: string | null;
+      version: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    TaskPageDto: {
+      items: components['schemas']['TaskSummaryDto'][];
+      total: number;
+      page: number;
+      limit: number;
+    };
+    CreateTaskDto: {
+      /** @example Design the login page */
+      title: string;
+      description?: string;
+      /**
+       * @default MEDIUM
+       * @enum {string}
+       */
+      priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+      /** Format: uuid */
+      assigneeId?: string;
+      /**
+       * @description YYYY-MM-DD
+       * @example 2026-12-31
+       */
+      dueDate?: string;
+    };
+    TaskDto: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      /** @enum {string} */
+      status: 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE';
+      /** @enum {string} */
+      priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+      assignee: components['schemas']['TaskAssigneeDto'] | null;
+      /** @example 2026-12-31 */
+      dueDate: string | null;
+      version: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      description: string;
+      /** Format: uuid */
+      importId: string | null;
+    };
     ApiErrorDto: {
       /** @example VALIDATION_FAILED */
       code: string;
@@ -283,6 +398,26 @@ export interface components {
         | {
             [key: string]: unknown;
           };
+    };
+    EditTaskDto: {
+      /** @description The version you are looking at. */
+      version: number;
+      title?: string;
+      description?: string;
+      /** @enum {string} */
+      priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+      /**
+       * Format: uuid
+       * @description null = unassign
+       */
+      assigneeId?: string | null;
+      /** @example 2026-12-31 */
+      dueDate?: string | null;
+    };
+    ChangeTaskStatusDto: {
+      /** @enum {string} */
+      status: 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE';
+      version: number;
     };
     FieldErrorDto: {
       /** @example title */
@@ -635,6 +770,206 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['MemberDto'];
+        };
+      };
+    };
+  };
+  TasksController_list: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        /** @description Comma-separated, e.g. TODO,IN_PROGRESS */
+        status?: string[];
+        /** @description Comma-separated, e.g. HIGH,URGENT */
+        priority?: string[];
+        /** @description A user id, or none for unassigned tasks */
+        assigneeId?: string;
+        q?: string;
+        sort?:
+          | 'createdAt'
+          | '-createdAt'
+          | 'updatedAt'
+          | '-updatedAt'
+          | 'dueDate'
+          | '-dueDate'
+          | 'priority'
+          | '-priority'
+          | 'title'
+          | '-title';
+      };
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TaskPageDto'];
+        };
+      };
+    };
+  };
+  TasksController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTaskDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TaskDto'];
+        };
+      };
+      /** @description ASSIGNEE_NOT_MEMBER, PROJECT_ARCHIVED */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  TasksController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        taskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TaskDto'];
+        };
+      };
+    };
+  };
+  TasksController_remove: {
+    parameters: {
+      query: {
+        version: number;
+      };
+      header?: never;
+      path: {
+        projectId: string;
+        taskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted; hidden from now on. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description VERSION_CONFLICT, PROJECT_ARCHIVED */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  TasksController_edit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        taskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EditTaskDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TaskDto'];
+        };
+      };
+      /** @description ASSIGNEE_NOT_MEMBER, VERSION_CONFLICT, PROJECT_ARCHIVED */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  TasksController_changeStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        taskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangeTaskStatusDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TaskDto'];
+        };
+      };
+      /** @description TASK_INVALID_TRANSITION, VERSION_CONFLICT, PROJECT_ARCHIVED */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
         };
       };
     };
