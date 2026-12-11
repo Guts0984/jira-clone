@@ -146,7 +146,6 @@ export class Project extends AggregateRoot {
     this.recordEvent(new MemberRemoved(this.id, actorId, now, userId));
   }
 
-  /** 404 for non-members, 409 when archived (except reading), 403 when the role can't. */
   authorize(actorId: string, action: ProjectAction): Role {
     const role = this.roleOf(actorId);
     if (role === undefined) {

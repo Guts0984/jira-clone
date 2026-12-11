@@ -3,7 +3,6 @@ import type { UnitOfWork } from '../../../../platform/application/unit-of-work.j
 import type { ProjectRepository } from '../ports/out/project-repository.js';
 import { loadProject } from './load-project.js';
 
-/** Their tasks are unassigned later by a worker policy from the public MemberRemoved event (#8). */
 export class RemoveMember {
   constructor(
     private readonly unitOfWork: UnitOfWork,

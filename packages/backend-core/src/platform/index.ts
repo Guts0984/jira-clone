@@ -13,3 +13,13 @@ export { VersionConflict } from './domain/version-conflict.js';
 export { CLOCK, type Clock } from './application/clock.js';
 export { SystemClock } from './infrastructure/system-clock.js';
 export type { Page, PageRequest } from './application/page.js';
+export { OUTBOX_STORE, type OutboxMessage, type OutboxStore } from './application/outbox-store.js';
+export { MESSAGE_BUS, type MessageBus } from './application/message-bus.js';
+export {
+  MessageBusUnavailable,
+  RELAY_BATCH_SIZE,
+  RelayOutbox,
+} from './application/relay-outbox.js';
+export { TypeOrmOutboxStore } from './infrastructure/persistence/typeorm-outbox-store.js';
+export { BullMqMessageBus } from './infrastructure/queue/bullmq-message-bus.js';
+export { QUEUES, type QueueName } from './infrastructure/queue/queues.js';

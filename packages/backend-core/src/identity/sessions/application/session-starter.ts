@@ -11,7 +11,6 @@ export type IssuedSession = {
   refreshExpiresAt: Date;
 };
 
-/** Starts a Session; used by register, login and refresh. Call it inside a unit of work. */
 export class SessionStarter {
   constructor(
     private readonly sessions: RefreshSessionRepository,

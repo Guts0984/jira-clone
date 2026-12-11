@@ -33,10 +33,6 @@ export type TaskChanges = {
   dueDate?: DueDate | null;
 };
 
-/**
- * Assignee rule: the caller checks membership with `AssigneeEligibility` before `create`/`assign`
- * (an async read the aggregate can't do itself).
- */
 export class Task extends AggregateRoot {
   private state: TaskState;
 
@@ -153,7 +149,6 @@ export class Task extends AggregateRoot {
     this.recordEvent(new TaskAssigned(this.ids, actorId, now, { assigneeId }));
   }
 
-  /** `actorId` is null when the system does it (member-removed policy, #8). */
   unassign(actorId: string | null, now: Date): void {
     this.assertNotDeleted();
     if (this.state.assigneeId === null) {

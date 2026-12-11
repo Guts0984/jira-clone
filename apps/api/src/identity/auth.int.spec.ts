@@ -17,7 +17,6 @@ class ProtectedProbeController {
   }
 }
 
-/** name → value of every Set-Cookie of a response. */
 function cookiesOf(response: Response): Record<string, string> {
   const header = response.headers['set-cookie'] as unknown as string[] | undefined;
   return Object.fromEntries(
@@ -84,7 +83,6 @@ describe('auth (AC01)', () => {
     const reused = await post('/auth/refresh', first);
     expect(reused.status).toBe(401);
     expect((reused.body as ApiErrorDto).code).toBe('SESSION_EXPIRED');
-    // Reuse ended all of Ann's sessions, including the one just created.
     expect((await post('/auth/refresh', second)).status).toBe(401);
 
     const wrong = await post('/auth/login').send({ email: 'ann@example.com', password: 'x' });

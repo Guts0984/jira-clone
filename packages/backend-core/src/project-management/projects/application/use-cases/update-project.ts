@@ -17,7 +17,6 @@ export type UpdateProjectCommand = {
   archive?: boolean;
 };
 
-/** One endpoint, two commands: change details (Owner, Admin) or archive (Owner), never both at once. */
 export class UpdateProject {
   constructor(
     private readonly unitOfWork: UnitOfWork,

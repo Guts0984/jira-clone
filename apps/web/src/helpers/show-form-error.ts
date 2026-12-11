@@ -1,10 +1,6 @@
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { ApiError } from '@/api/api-error';
 
-/**
- * Shows an API error on a React Hook Form form: field errors under their fields, everything else in the
- * form's top alert. `messages` maps error codes to friendlier text; `fieldCodes` sends a code to one field.
- */
 export function showFormError<T extends FieldValues>(
   form: UseFormReturn<T>,
   error: unknown,

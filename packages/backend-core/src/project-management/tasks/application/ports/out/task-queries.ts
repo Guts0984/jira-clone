@@ -7,7 +7,6 @@ export type TaskView = {
   description: string;
   status: TaskStatus;
   priority: Priority;
-  /** `isMember: false` = a former member, until the unassign policy runs (#36). */
   assignee: { userId: string; displayName: string; isMember: boolean } | null;
   dueDate: string | null;
   importId: string | null;

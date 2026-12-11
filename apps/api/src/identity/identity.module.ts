@@ -34,7 +34,6 @@ import type { Env } from '../config/env.js';
 import { AuthController } from './presentation/http/auth.controller.js';
 import { AuthGuard } from './presentation/http/auth.guard.js';
 
-/** Composition root of the Identity context: ports → adapters, use cases built by factories. */
 @Module({
   controllers: [AuthController],
   providers: [

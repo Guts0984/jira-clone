@@ -76,7 +76,6 @@ export function toApiError(exception: unknown): ApiErrorResponse {
 
 type DomainFieldError = { field: string; reason: string };
 
-/** Domain validation errors carry `{ fields }`; the API answers them like DTO validation: `[{ field, message }]`. */
 function domainDetails(
   details: Readonly<Record<string, unknown>>,
 ): NonNullable<ApiErrorDto['details']> {

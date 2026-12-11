@@ -2,7 +2,6 @@ import type { TypeOrmUnitOfWork } from '../../../platform/infrastructure/persist
 import type { Access, ProjectAccess } from '../application/ports/out/project-access.js';
 import type { Role } from '../../projects/application/index.js';
 
-/** `FOR SHARE OF m` locks only the membership row: a concurrent removal (DELETE) waits for us (#35). */
 export class TypeOrmProjectAccess implements ProjectAccess {
   constructor(private readonly unitOfWork: TypeOrmUnitOfWork) {}
 

@@ -4,7 +4,6 @@ import type { UserRepository } from './ports/out/user-repository.js';
 
 export type DirectoryUser = { userId: string; email: string; displayName: string };
 
-/** Identity's open-host service (#51): what other contexts may ask about Users. */
 export class UserDirectory {
   constructor(private readonly users: UserRepository) {}
 

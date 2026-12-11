@@ -11,11 +11,9 @@ export type EditTaskCommand = TaskRef & {
   description?: string;
   priority?: Priority;
   dueDate?: string | null;
-  /** `null` unassigns. */
   assigneeId?: string | null;
 };
 
-/** PATCH /tasks/:id — details and assignee (assign / unassign) in one request. */
 export class EditTask {
   constructor(private readonly deps: TaskDeps) {}
 

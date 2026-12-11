@@ -15,7 +15,6 @@ export class Refresh {
     private readonly clock: Clock,
   ) {}
 
-  /** Ends the old Session and starts a new one (#47). Any failure → SessionExpired. */
   async execute(refreshSecret: string | undefined): Promise<IssuedSession> {
     if (refreshSecret === undefined || refreshSecret === '') {
       throw new SessionExpired();
@@ -23,7 +22,6 @@ export class Refresh {
     const refreshHash = this.tokens.hashRefreshSecret(refreshSecret);
     const now = this.clock.now();
 
-    // Returns null instead of throwing, so ending all sessions on reuse is committed.
     const next = await this.unitOfWork
       .run(async () => {
         const session = await this.sessions.findByRefreshHash(refreshHash);

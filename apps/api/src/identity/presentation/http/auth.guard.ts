@@ -17,18 +17,10 @@ import { isValidCsrfToken } from './csrf-token.js';
 import { ACCESS_COOKIE, CSRF_COOKIE, CSRF_HEADER } from './session-cookies.js';
 
 const PUBLIC = 'isPublic';
-/** No access token needed (register, login, refresh, logout, health). Origin is still checked. */
 export const Public = () => SetMetadata(PUBLIC, true);
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-/**
- * Global guard, in this order:
- * 1. unsafe method → exact Origin match and no `Sec-Fetch-Site: cross-site` (#69), else 403 CSRF_INVALID;
- * 2. @Public() → done;
- * 3. valid access_token cookie, else 401 UNAUTHENTICATED;
- * 4. unsafe method → X-CSRF-Token equals the csrf_token cookie and is signed for this Session, else 403.
- */
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(

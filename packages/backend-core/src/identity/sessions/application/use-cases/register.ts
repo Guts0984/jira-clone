@@ -14,7 +14,6 @@ import type { IssuedSession, SessionStarter } from '../session-starter.js';
 
 export type RegisterCommand = { email: string; password: string; displayName: string };
 
-/** Register logs in (#59): the new User and its first Session are saved in one transaction. */
 export class Register {
   constructor(
     private readonly unitOfWork: UnitOfWork,

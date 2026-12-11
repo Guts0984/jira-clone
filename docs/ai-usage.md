@@ -181,3 +181,10 @@ Format:
   stop worker` → exit 0 with the close sequence in the logs.
 - Corrected: duplicate TypeORM copy (worker's own dependency resolved with ioredis) → removed; build tsconfig pinned to
   `src`; dev image couldn't find backend-core's `dist` → built in the image like the api.
+
+## W2 — Outbox relay
+- Produced by AI: relay (batch + poll loop + backoff), queues module, producer Redis connection, integration tests,
+  ADR 0005 note.
+- Verified: integration tests with real PostgreSQL and Redis; end-to-end member removal on the dev stack.
+- Corrected: BullMQ waits instead of failing while Redis is down → relay checks the connection first.
+- Rejected by the author: comments in code — all comments removed project-wide.

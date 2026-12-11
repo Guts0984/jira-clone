@@ -95,12 +95,10 @@ describe('projects & members (AC02, AC15)', () => {
       ).body,
     ).toMatchObject({ code: 'USER_NOT_FOUND' });
 
-    // AC02: an outsider gets 404, exactly like an unknown id.
     expect((await call('get', 'dan', `/projects/${projectId}`)).status).toBe(404);
     expect((await call('get', 'dan', `/projects/${randomUUID()}`)).status).toBe(404);
     expect((await call('get', 'dan', '/projects')).body).toMatchObject({ total: 0 });
 
-    // AC02: a Viewer can read but not change; an Admin can't grant Admin.
     expect((await call('get', 'cat', `/projects/${projectId}/members`)).body).toMatchObject({
       total: 3,
     });
@@ -150,7 +148,6 @@ describe('projects & members (AC02, AC15)', () => {
       ].sort(),
     );
 
-    // AC15: archived → every change is 409, reads still work.
     expect(
       (await call('patch', 'ben', `/projects/${projectId}`).send({ version: 5, archived: true }))
         .status,

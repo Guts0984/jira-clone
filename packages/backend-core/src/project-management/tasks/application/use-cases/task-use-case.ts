@@ -18,11 +18,6 @@ export type TaskDeps = {
 
 export type TaskRef = { actorId: string; projectId: string; taskId: string; version: number };
 
-/**
- * The shared flow of every task change (the defense flow):
- * transaction → authorize (FOR SHARE) → load → stale version? 409 → change (domain rule) → conditional UPDATE + activity.
- * The UPDATE's `WHERE version = …` catches the case where another transaction saved in between.
- */
 export async function changeTask(
   deps: TaskDeps,
   ref: TaskRef,

@@ -28,7 +28,6 @@ import {
 import { MembersController } from './presentation/http/members.controller.js';
 import { ProjectsController } from './presentation/http/projects.controller.js';
 
-/** Composition root of Project Management (projects & members). */
 @Module({
   controllers: [ProjectsController, MembersController],
   providers: [

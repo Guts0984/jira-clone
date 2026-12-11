@@ -22,7 +22,7 @@ crashes, out-of-order delivery). W1–W3 run in the Tasks slice (needed for deci
 **Done when:** `docker compose stop worker` exits cleanly (exit code 0, logs show the close sequence).
 **Review focus:** shutdown order.
 
-### W2 — Outbox relay (generic) `[ ]`
+### W2 — Outbox relay (generic) `[x]`
 **Depends on:** W1
 **Read first:** book ch. 9 "Outbox" (polling publisher, at-least-once); PostgreSQL `FOR UPDATE SKIP LOCKED`;
 BullMQ Job Ids / Deduplication; retrying failing jobs.

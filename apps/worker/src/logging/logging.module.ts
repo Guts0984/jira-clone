@@ -4,7 +4,6 @@ import { stdTimeFunctions } from 'pino';
 import type { Env } from '../config/env.js';
 import { ENV } from '../constants.js';
 
-/** JSON logs on stdout. Jobs add their own ids as fields: `logger.log({ jobId, eventId }, '...')`. */
 @Module({
   imports: [
     LoggerModule.forRootAsync({

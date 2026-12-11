@@ -21,13 +21,16 @@
   },
   "devDependencies": {
     "@testcontainers/postgresql": "12.2.2",
+    "@testcontainers/redis": "12.2.2",
     "@types/node": "24.19.4",
     "@types/pg": "8.23.1",
+    "ioredis": "6.1.1",
     "testcontainers": "12.2.2",
     "vitest": "5.1.2"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
+    "bullmq": "6.7.13",
     "jose": "6.3.1",
     "pg": "8.23.1",
     "typeorm": "1.1.4"

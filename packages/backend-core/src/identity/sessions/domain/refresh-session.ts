@@ -59,7 +59,6 @@ export class RefreshSession extends AggregateRoot {
     return this.props.endedAt === null && now < this.expiresAt;
   }
 
-  /** An already rotated session presented again means its refresh secret was stolen or replayed (#47). */
   isReused(): boolean {
     return this.props.endReason === 'ROTATED';
   }

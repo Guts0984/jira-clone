@@ -7,12 +7,10 @@ declare module 'vitest' {
   }
 }
 
-export const REDIS_IMAGE = 'redis:8.12.2';
-
 let container: StartedRedisContainer | undefined;
 
 export async function setup(project: TestProject): Promise<void> {
-  container = await new RedisContainer(REDIS_IMAGE).start();
+  container = await new RedisContainer('redis:8.12.2').start();
   project.provide('redisUrl', container.getConnectionUrl());
 }
 

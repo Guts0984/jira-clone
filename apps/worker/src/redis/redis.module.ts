@@ -9,9 +9,7 @@ import {
 import { Redis } from 'ioredis';
 import type { Env } from '../config/env.js';
 import { ENV, REDIS, REDIS_PRODUCER } from '../constants.js';
-import { readMaxmemoryPolicy } from './redis-policy.js';
 
-/** Two connections: consumers (BullMQ requires `maxRetriesPerRequest: null`) and producers (fail fast, BullMQ docs). */
 @Global()
 @Module({
   providers: [
@@ -38,7 +36,7 @@ export class RedisModule implements OnApplicationBootstrap, OnApplicationShutdow
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    const policy = await readMaxmemoryPolicy(this.redis);
+    const [, policy] = await this.redis.config('GET', 'maxmemory-policy');
     if (policy !== 'noeviction') {
       this.logger.warn(`maxmemory-policy is "${policy}", BullMQ needs "noeviction"`);
     }

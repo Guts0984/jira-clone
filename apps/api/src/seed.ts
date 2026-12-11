@@ -15,7 +15,6 @@ import {
 import { randomUUID } from 'node:crypto';
 import { loadDatabaseEnv } from './config/env.js';
 
-/** Local demo data only. Every demo account uses this password. */
 const DEMO_PASSWORD = 'demo password 1234';
 const DEMO_USERS: { email: string; name: string; role: Role }[] = [
   { email: 'owner@example.com', name: 'Olivia Owner', role: 'OWNER' },

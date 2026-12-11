@@ -11,7 +11,6 @@ export class LogOut {
     private readonly clock: Clock,
   ) {}
 
-  /** Ends the Session of this refresh secret, if there is one. Never fails for the caller. */
   async execute(refreshSecret: string | undefined): Promise<void> {
     if (refreshSecret === undefined || refreshSecret === '') {
       return;

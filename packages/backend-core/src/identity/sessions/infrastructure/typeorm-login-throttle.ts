@@ -3,10 +3,6 @@ import type { TypeOrmUnitOfWork } from '../../../platform/infrastructure/persist
 import type { LoginThrottle } from '../application/ports/out/login-throttle.js';
 import { LoginLock } from '../domain/login-lock.js';
 
-/**
- * Failures are written straight to the DataSource (autocommit): a failed login throws, and the
- * count must survive that. `reset` runs inside the login's unit of work (#67).
- */
 export class TypeOrmLoginThrottle implements LoginThrottle {
   constructor(
     private readonly dataSource: DataSource,

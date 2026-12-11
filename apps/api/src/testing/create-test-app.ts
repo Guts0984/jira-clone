@@ -21,7 +21,6 @@ export async function createTestApp(
     env?: Partial<Env>;
     controllers?: Type[];
     databaseUp?: boolean;
-    /** A real, initialised DataSource (integration tests); otherwise a fake one. */
     dataSource?: DataSource;
     beforeInit?: (app: NestExpressApplication) => void;
   } = {},

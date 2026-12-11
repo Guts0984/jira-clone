@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-// Needs the demo seed (admin@example.com is an Admin of "Website redesign").
 test('an Admin cannot grant the Admin role', async ({ page, context, baseURL }) => {
   await page.goto('/login');
   await page.getByLabel('Email').fill('admin@example.com');

@@ -34,7 +34,6 @@ export class LogIn {
     }
 
     const user = await this.unitOfWork.run(() => this.users.findByEmail(email));
-    // An unknown email still costs one hash check, so timing doesn't reveal which emails exist.
     const passwordHash = user?.passwordHash ?? (await this.hashForUnknownEmail());
     const passwordMatches = await this.hasher.verify(passwordHash, command.password);
     if (user === null || !passwordMatches) {

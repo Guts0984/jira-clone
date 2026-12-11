@@ -15,7 +15,6 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
-/** For the one-shot scripts (migrate, seed): they only need the database. */
 const databaseEnvSchema = envSchema.pick({ DATABASE_URL: true });
 
 export function loadDatabaseEnv(

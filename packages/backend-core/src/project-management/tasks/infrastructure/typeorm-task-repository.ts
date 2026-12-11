@@ -73,7 +73,6 @@ export class TypeOrmTaskRepository extends TypeOrmRepository implements TaskRepo
     );
   }
 
-  /** One statement: if someone saved first, `version` no longer matches and 0 rows change. */
   async save(task: Task): Promise<void> {
     await this.saveAggregate(task, async (manager) => {
       const [, updated] = await manager.query<[unknown, number]>(

@@ -26,6 +26,9 @@ deduplicate (ch. 9, 15).
   (`FOR UPDATE SKIP LOCKED`), so the API never talks to Redis (#68) and keeps working when Redis is down.
 - **Lost jobs (#66):** Redis AOF, fsync every second. The consumer sets `processed_at` when the job's work is done; the
   relay re-sends rows handed over but not processed after a few minutes. Job id = outbox id.
+- **At least once, never exactly once:** the relay (`apps/worker/src/outbox/outbox-relay.ts`) may hand a row to Redis
+  twice — e.g. it dies after `queue.add` but before marking the row published. `jobId = outbox id` drops the copy while the
+  job still exists in Redis; after that, consumers must be idempotent. Exactly-once delivery is not promised.
 - **Idempotent consumers:** unassign checks "still not a member and still assignee" (#21); import batches record each
   row once (`import_rows` PK) and resume from `next_row_number`. BullMQ retries with exponential backoff.
 
