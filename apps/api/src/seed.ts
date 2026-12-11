@@ -1,12 +1,14 @@
 import {
   Argon2PasswordHasher,
   createDataSource,
+  DemoTaskSeeder,
   DisplayName,
   Email,
   Project,
   ProjectDescription,
   ProjectName,
   type Role,
+  TypeOrmProjectQueries,
   TypeOrmProjectRepository,
   TypeOrmUnitOfWork,
   TypeOrmUserRepository,
@@ -22,6 +24,7 @@ const DEMO_USERS: { email: string; name: string; role: Role }[] = [
   { email: 'member@example.com', name: 'Mia Member', role: 'MEMBER' },
   { email: 'viewer@example.com', name: 'Victor Viewer', role: 'VIEWER' },
 ];
+const TASKS_PER_PROJECT = 5000;
 const DEMO_PROJECTS = [
   { name: 'Website redesign', description: 'New marketing site and blog.' },
   { name: 'Mobile app', description: 'First release of the iOS and Android app.' },
@@ -83,6 +86,18 @@ try {
       }),
     );
   }
+  const owner = await unitOfWork.run(() => users.findByEmail(Email.from(DEMO_USERS[0]!.email)));
+  const seeder = new DemoTaskSeeder(unitOfWork);
+  const projectPage = await unitOfWork.run(() =>
+    new TypeOrmProjectQueries(unitOfWork).listForUser(owner!.id, { page: 1, limit: 100 }),
+  );
+  let added = 0;
+  for (const project of projectPage.items.filter((item) =>
+    DEMO_PROJECTS.some((demo) => demo.name === item.name),
+  )) {
+    added += await unitOfWork.run(() => seeder.seed(project.id, TASKS_PER_PROJECT));
+  }
+  console.log(JSON.stringify({ msg: 'demo tasks seeded', added }));
 } finally {
   await dataSource.destroy();
 }

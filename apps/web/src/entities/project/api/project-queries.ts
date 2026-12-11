@@ -1,4 +1,6 @@
+import type { paths } from '@app/contracts';
 import { queryOptions } from '@tanstack/react-query';
+import type { Client } from 'openapi-fetch';
 import { unwrap } from '@/api/api-error';
 import { apiClient } from '@/api/browser-client';
 
@@ -30,12 +32,10 @@ export function projectListQueryOptions(filter: ProjectListFilter) {
   });
 }
 
-export function projectQueryOptions(projectId: string) {
+export function projectQueryOptions(projectId: string, client: Client<paths> = apiClient) {
   return queryOptions({
     queryKey: projectKeys.detail(projectId),
     queryFn: async () =>
-      unwrap(
-        await apiClient.GET('/api/v1/projects/{projectId}', { params: { path: { projectId } } }),
-      ),
+      unwrap(await client.GET('/api/v1/projects/{projectId}', { params: { path: { projectId } } })),
   });
 }

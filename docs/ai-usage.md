@@ -205,3 +205,19 @@ Format:
 - Corrected: OpenAPI examples needed `summary`; summary mapping without unused vars; restored import paths broken by an
   undone IDE folder move.
 - Rejected: separate assign endpoint and due-date range filter (not in `docs/api.md`).
+
+## B10
+- AI produced: `DemoTaskSeeder` (bulk SQL), seed script step, `docs/performance.md` with measured plans.
+- Verified: lint, typecheck, unit tests; seed run twice on the dev stack (9998, then 0); all timings from real
+  `EXPLAIN (ANALYZE, BUFFERS)` runs pasted, not estimated.
+- Corrected: nothing.
+- Rejected: `pg_trgm` and extra sort indexes (measured, not needed at 10k).
+
+## F5
+- AI produced: task entity (types, URL filter mapping, query keys/options, card/row/badges), project page SSR prefetch +
+  hydration, toolbar (search, filters, sort, board/list), board columns, paged list, AC07 Playwright tests.
+- Verified: lint, typecheck, unit tests, `next build`, 5 Playwright tests, SSR HTML check with curl, screenshots.
+- Corrected: `prefetchQuery` (deprecated in 5.108.7, spotted by the user) → `queryClient.query().catch`; filter updates
+  via `router.replace` lost quick changes → `history.replaceState`; 4xx retries hid "Project not found"; parallel e2e
+  hit the auth rate limit → serial; cross-entity import → `helpers/initials.ts`.
+- Rejected: Zustand for filters (URL is the state, AC07).

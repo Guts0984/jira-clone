@@ -1,10 +1,10 @@
-import { Archive, Eye, KanbanSquare } from 'lucide-react';
+import { Archive, Eye } from 'lucide-react';
 import { canArchive, canChangeDetails, type Project } from '@/entities/project/model/project';
 import { RoleBadge } from '@/entities/project/ui/role-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/ui/alert';
-import { Card, CardContent } from '@/ui/card';
 import { ArchiveProjectButton } from './archive-project-button';
 import { EditProjectDialog } from './edit-project-dialog';
+import { TasksSection } from './tasks-section';
 
 export function ProjectOverview({ project }: { project: Project }) {
   const readOnly = !canChangeDetails(project);
@@ -40,17 +40,7 @@ export function ProjectOverview({ project }: { project: Project }) {
           You can view this project. Only Owners and Admins change its details.
         </p>
       )}
-      <Card className="border-dashed shadow-none">
-        <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-primary/10">
-            <KanbanSquare className="size-6 text-primary" aria-hidden />
-          </span>
-          <h2 className="font-medium">Task board</h2>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            Not built yet: tasks and the board arrive in F5.
-          </p>
-        </CardContent>
-      </Card>
+      <TasksSection projectId={project.id} />
     </div>
   );
 }

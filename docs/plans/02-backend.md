@@ -158,7 +158,7 @@ isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
 **Done when:** AC03–AC06 green at integration level.
 **Review focus:** the UPDATE statement; how the race with membership removal is prevented.
 
-### B9 — Tasks query side + HTTP `[~]`
+### B9 — Tasks query side + HTTP `[x]`
 **Depends on:** B8
 **Read first:** book ch. 8 (commands vs read models; commands may return data).
 **Scope:**
@@ -171,14 +171,14 @@ isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
 **Done when:** listed e2e green.
 **Review focus:** stable ordering; nested resource checks; why queries skip aggregates.
 
-### B10 — Seed 10k tasks + EXPLAIN ANALYZE `[ ]`
+### B10 — Seed 10k tasks + EXPLAIN ANALYZE `[x]`
 **Depends on:** B9
 **Read first:** PostgreSQL "Using EXPLAIN".
 **Scope:**
-- [ ] Seed generator: ≥ 10 000 tasks across the 2 projects with varied status/priority/assignee/dates.
-- [ ] `docs/performance.md`: the main list query, `EXPLAIN (ANALYZE, BUFFERS)` before and after the index migration,
+- [x] Seed generator: ≥ 10 000 tasks across the 2 projects with varied status/priority/assignee/dates.
+- [x] `docs/performance.md`: the main list query, `EXPLAIN (ANALYZE, BUFFERS)` before and after the index migration,
   plan explanation, N+1 example (assignee names) and how it's avoided.
-- [ ] Index migration(s) chosen from the measurement.
+- [x] Index migration(s) chosen from the measurement — none needed: B8's indexes confirmed (`docs/performance.md`).
 **Done when:** before/after plans pasted with timings.
 **Review focus:** does the index match filter + sort order + `deleted_at IS NULL`?
 

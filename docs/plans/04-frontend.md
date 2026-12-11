@@ -48,15 +48,15 @@ docs for Next.js; Next.js server & client components; Next.js proxy.
   archived banner, mutations hidden/disabled — backend still authoritative).
 **Done when:** UI flows work; viewer sees read-only UI.
 
-### F5 — Task list/board with SSR hydration & URL filters `[ ]`
+### F5 — Task list/board with SSR hydration & URL filters `[x]`
 **Depends on:** F4, B9
 **Read first:** TanStack advanced-ssr, query-keys; Next.js searchParams.
 **Scope:**
-- [ ] `entities/task` (keys incl. projectId + filters, list/detail queries, task card/row UI).
-- [ ] Project details page: Server Component prefetches project + first task page with the server client into a
+- [x] `entities/task` (keys incl. projectId + filters, list/detail queries, task card/row UI).
+- [x] Project details page: Server Component prefetches project + first task page with the server client into a
   per-request QueryClient → `HydrationBoundary`; client list uses the same keys.
-- [ ] Filters/search/sort/pagination stored in URL; board view (columns by status) + list view.
-- [ ] Playwright AC07: set filters → reload → same filters & results; user A then user B in same browser context/server →
+- [x] Filters/search/sort/pagination stored in URL; board view (columns by status) + list view.
+- [x] Playwright AC07: set filters → reload → same filters & results; user A then user B in same browser context/server →
   B never sees A's data (SSR cache isolation).
 **Done when:** AC07 green.
 **Review focus:** where the QueryClient is created on the server.

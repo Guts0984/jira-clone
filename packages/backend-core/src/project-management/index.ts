@@ -36,3 +36,4 @@ export * from './tasks/application/index.js';
 export { TypeOrmTaskRepository } from './tasks/infrastructure/typeorm-task-repository.js';
 export { TypeOrmTaskQueries } from './tasks/infrastructure/typeorm-task-queries.js';
 export { TypeOrmProjectAccess } from './tasks/infrastructure/typeorm-project-access.js';
+export { DemoTaskSeeder } from './tasks/infrastructure/demo-task-seeder.js';
