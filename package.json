@@ -19,7 +19,8 @@
     "build": "pnpm -r --if-present build",
     "contracts:generate": "scripts/contracts.sh generate",
     "contracts:check": "scripts/contracts.sh check",
-    "seed": "docker compose exec backend node dist/seed.js"
+    "seed": "docker compose exec backend node dist/seed.js",
+    "gen:csv": "node scripts/gen-csv.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

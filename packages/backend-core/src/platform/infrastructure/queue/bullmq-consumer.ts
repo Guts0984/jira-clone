@@ -22,6 +22,17 @@ export class BullMqConsumer {
     this.worker.on('failed', (job, error) => listener(job?.name ?? 'unknown', error));
   }
 
+  onRetriesExhausted(listener: (message: OutboxMessage, error: Error) => void): void {
+    this.worker.on('failed', (job, error) => {
+      if (job !== undefined && job.attemptsMade >= (job.opts.attempts ?? 1)) {
+        listener(
+          { id: job.id ?? '', type: job.name, payload: job.data as Record<string, unknown> },
+          error,
+        );
+      }
+    });
+  }
+
   async close(): Promise<void> {
     await this.worker.close();
   }

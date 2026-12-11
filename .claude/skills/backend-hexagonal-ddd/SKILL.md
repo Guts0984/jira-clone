@@ -15,9 +15,9 @@ Re-read the chapter named in the subpart's "Read first" (book PDF at `docs/books
    English nouns. Class, method, event, error and test names come from it. If code needs a word that isn't in the glossary,
    stop and add it (or ask) — don't invent a technical synonym.
 2. **Subdomains** (discovered) — see the map in the book notes: core = task workflow, project membership & access;
-   supporting = bulk import, comments, attachments, activity feed; generic = identity/auth, storage, rate limiting, queue.
+   supporting = bulk import, attachments, activity log; generic = identity/auth, storage, rate limiting, queue.
 3. **Bounded contexts** (designed; decision #18): **Identity**, **Project Management** (projects & members, tasks,
-   comments, attachments, activity), **Imports**. One deployable, one team → module boundaries enforced by lint.
+   attachments, activity), **Imports**. One deployable, one team → module boundaries enforced by lint.
 4. **Context map** (book ch. 4): Identity = upstream **open-host service** (published `UserDirectory` contract) →
    Project Management consumes it through an **anticorruption layer** adapter. Imports = downstream **conformist** to
    Project Management's task language, calling PM's application use case. Integration events between contexts use a small
@@ -54,7 +54,7 @@ Only create folders that hold code. Contexts talk only through the other context
      exactly one Owner; Owner can't be removed; Admin can't change the Owner or grant Owner/Admin; archived → no changes.
      Projects have few members, so loading them is cheap. (Proposal P1 in `docs/decisions.md`.)
    - `Task` — title, description, status + transition rules, priority, assignee (UserId), dueDate, version, deleted.
-   - `Comment`, `Attachment` — small aggregates referencing taskId/projectId by ID.
+   - `Attachment` — small aggregate referencing taskId/projectId by ID.
    - `Import` (Imports context) — a **process manager** aggregate: status, counters, cursor, error report.
    - `User`, `Session` (Identity).
 4. **One aggregate instance per transaction.** Documented exceptions only (ADR 0002):
@@ -65,7 +65,7 @@ Only create folders that hold code. Contexts talk only through the other context
 5. **Optimistic concurrency on every aggregate**: `version` column; save = single
    `UPDATE … SET …, version = version + 1 WHERE id = $1 AND version = $expected` ; 0 rows → reload → 404 or 409.
 6. **Domain events**: aggregates record past-tense events in UL (`TaskCreated`, `TaskStatusChanged{from,to}`,
-   `TaskAssigned`, `MemberAdded`, `MemberRoleChanged`, `MemberRemoved`, `ProjectArchived`, `CommentAdded`,
+   `TaskAssigned`, `MemberAdded`, `MemberRoleChanged`, `MemberRemoved`, `ProjectArchived`,
    `AttachmentUploaded`, `ImportRequested`, `ImportCompleted` …). The aggregate never publishes them itself.
 7. **Activity log from events (decision #17)**: the persistence adapter, inside the same UoW transaction, appends every
    recorded event to `activity_logs` (actor, action = event name, entityId, projectId, timestamp, safe metadata) and the
@@ -80,7 +80,7 @@ Only create folders that hold code. Contexts talk only through the other context
 10. **Application layer = transaction scripts around aggregates**: one class per use case, `execute(command)`: open UoW →
     authorize → load aggregate → call its command → save with expected version → UoW persists events → return a result DTO
     built from the strongly consistent model. No business rules here that belong in the aggregate.
-11. **Query side**: list/search/report reads (task list, activity feed) go straight to tables via query ports returning
+11. **Query side**: list/search/report reads (task list, import progress) go straight to tables via query ports returning
     read DTOs — no aggregate loading (book ch. 8: commands vs queries; not full CQRS).
 12. **Ports** = TS interface + `Symbol` token in `application/ports/out`; adapters in `infrastructure`; bound in the module
     (`{ provide: TASK_REPOSITORY, useClass: TypeOrmTaskRepository }`); use cases registered with `useFactory` so

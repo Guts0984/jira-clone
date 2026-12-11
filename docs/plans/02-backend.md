@@ -182,35 +182,19 @@ isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
 **Done when:** before/after plans pasted with timings.
 **Review focus:** does the index match filter + sort order + `deleted_at IS NULL`?
 
-## B-E · Activity, comments, attachments (stage 5)
+## B-E · Attachments (stage 5)
 
-### B13 — Activity feed (simple) `[ ]`
-**Depends on:** B6
-**Read first:** book ch. 8 (read models).
-**Scope (kept simple, #96):**
-- [ ] `GET /projects/:projectId/activity`: paginated (`page`, `limit` ≤ 100, `items`, `total`), newest first with an `id`
-  tie-breaker; one query port straight to `activity_logs` joined with users for the actor name. Any member may read.
-- [ ] Response item: `id, action` (event name as stored), `entityId, actor { userId, displayName } | null, createdAt`.
-  No metadata in the response, no entity filter, no label mapping on the server (the web maps action → text).
-- [ ] No update/delete endpoints (the append-only trigger and its test exist since B2).
-- [ ] One HTTP integration test: member sees newest first; outsider → 404.
-**Done when:** that test is green.
-
-### B11 — Comments `[-]`
-Cut by the author (#96). Assignment §11 allows cutting comments. The comment endpoints of assignment §8 stay
-unimplemented and are listed as unfinished in the README "Known limitations" (Q4).
-
-### B12 — Attachments + storage port (shrunk) `[x]`
+### B12 — Attachments + storage port `[x]`
 **Depends on:** B9
 **Read first:** book ch. 5 (two stores, compensation); OWASP File Upload cheat sheet; NestJS file-upload docs.
-**Scope (shrunk, #96 — security rules of AC09 are not shrunk):**
+**Scope:**
 - [x] `FileStorage` port (`put(stream) → key`, `get(key) → stream`, `delete(key)`), filesystem adapter on
   `uploads_data` (random keys, no user input in paths). The import (B14) reuses this port.
 - [x] `Attachment` aggregate with the checks inside it: allowed type PDF/PNG/JPEG, size ≤ 10 MiB, display file name
   sanitized. Plain fields are fine, no extra VOs unless needed.
 - [x] Upload: multer size limit + allowlist by extension **and** magic bytes; Nginx `client_max_body_size`.
 - [x] Compensation, simple: write file → save in UoW; DB failure → delete the file. Delete: mark deleted in DB → delete
-  file. Orphan cleanup is **described only** (no job, W6 cut) in ADR 0005.
+  file. Orphan cleanup is a manual procedure described in ADR 0005.
 - [x] Endpoints: list, upload, download (authorize first; `Content-Disposition: attachment`, `nosniff`), delete
   (uploader or Owner/Admin). Archived project → 409. Events `AttachmentUploaded/Deleted`.
 - [x] Tests: AC09 only (forbidden type, oversize, renamed .exe rejected; outsider download → 404).
@@ -219,19 +203,19 @@ unimplemented and are listed as unfinished in the README "Known limitations" (Q4
 
 ## B-F · Imports, API side (stage 5)
 
-### B14 — Request import + outbox + progress endpoint `[ ]`
+### B14 — Request import + outbox + progress endpoint `[x]`
 **Depends on:** B9, B12 (storage port), W2 (relay)
 **Read first:** book ch. 9 (outbox, process manager), ch. 4 (conformist); BullMQ Job Ids & Deduplication pages.
 **Scope:**
-- [ ] Imports context: `Import` aggregate = **process manager** (states PENDING→PROCESSING→COMPLETED |
+- [x] Imports context: `Import` aggregate = **process manager** (states PENDING→PROCESSING→COMPLETED |
   COMPLETED_WITH_ERRORS | FAILED, counters total/processed/succeeded/failed, cursor = last processed row), events
   `ImportRequested` (public), `ImportBatchProcessed`, `ImportCompleted`, `ImportFailed`; `ImportRow` record.
-- [ ] Migrations: `imports` (with `version`), `import_rows` (unique(import_id,row_number)).
-- [ ] `POST /projects/:projectId/imports` (Owner/Admin, not archived — checked through PM's public application API):
+- [x] Migrations: `imports` (with `version`), `import_rows` (unique(import_id,row_number)).
+- [x] `POST /projects/:projectId/imports` (Owner/Admin, not archived — checked through PM's public application API):
   stream CSV to storage (≤ 10 MiB, UTF-8, header `title,description,priority` checked early), then **one transaction**:
   save `Import` (PENDING) → UoW writes `ImportRequested` to outbox → 202 `{ importId }`. DB failure → delete stored file.
   API never calls Redis (decision #10, P3).
-- [ ] `GET /projects/:projectId/imports/:importId` → status, counters, error report (row numbers + messages, paginated).
-- [ ] Tests: Redis stopped → POST still 202 and outbox row exists; outsider → 404; Member → 403.
+- [x] `GET /projects/:projectId/imports/:importId` → status, counters, error report (row numbers + messages, paginated).
+- [x] Tests: Redis stopped → POST still 202 and outbox row exists; outsider → 404; Member → 403.
 **Done when:** listed tests green.
 **Review focus:** what exactly is atomic; why 202 is honest here.

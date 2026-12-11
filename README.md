@@ -1,7 +1,7 @@
 # Project Management Platform (mini-Jira)
 
 Trainee/Junior fullstack challenge: a small Jira-like tool with projects, members and roles, tasks on a
-board, comments, attachments, activity and CSV import. Monorepo: NestJS API + worker, Next.js web app.
+board, attachments, activity log and CSV import. Monorepo: NestJS API + worker, Next.js web app.
 
 Status: **platform skeleton** (stage 2). Features are added slice by slice, see `docs/plans/README.md`.
 

@@ -18,12 +18,12 @@ Option 2 (#16). Where it's more than the book would use, we say so:
 |---|---|---|---|---|
 | projects, tasks | core | domain model | domain model | — |
 | imports | supporting | domain model (state machine) or simpler | domain model (process manager) | — |
-| comments, attachments | supporting | transaction script | small domain model | aggregate classes, mappers |
+| attachments | supporting | transaction script | small domain model | aggregate classes, mappers |
 | activity | supporting | read model | query side only | — |
 | users, sessions | generic | active record / transaction script | small domain model | value objects beyond Email, mappers |
 
 ## Consequences
 - + One shape to learn; any module can be explained the same way.
 - + Testing pyramid works everywhere (ch. 10).
-- − More files than needed in comments/attachments/identity; the table above is the honest answer to "which
+- − More files than needed in attachments/identity; the table above is the honest answer to "which
   abstractions could be removed?"

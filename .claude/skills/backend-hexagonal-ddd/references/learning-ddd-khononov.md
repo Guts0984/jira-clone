@@ -36,7 +36,7 @@ objects are tools, not the goal (ch. 13 "Pragmatic DDD").
 | Task workflow (lifecycle, transitions, assignment, concurrency) | core | the rules that make a tracker useful; most invariants; changes most |
 | Project membership & access (roles, owner rules, archive) | core | security-critical rules with invariants |
 | Bulk task import | supporting (borderline core) | ETL-like, but a long-running, failure-tolerant process |
-| Comments, attachments, activity feed | supporting | mostly CRUD + validation |
+| Attachments, activity log | supporting | mostly CRUD + validation |
 | Identity & authentication | generic | everybody does it the same way → use proven libraries/algorithms (Argon2id, JWT libs); we implement it only because the assignment requires it |
 | File storage, rate limiting, queueing | generic | adopted solutions: filesystem volume, Nginx `limit_req`, BullMQ |
 
@@ -171,7 +171,7 @@ objects are tools, not the goal (ch. 13 "Pragmatic DDD").
 - Use the mismatch between the pattern the code needs and the assumed subdomain type as a signal to revisit the analysis.
 - **Project note (decision #16)**: the assignment requires DDD + hexagonal for the whole backend, so we use the domain model
   pattern and ports & adapters in every module. ADR 0008 lists, per module, what the book's tree would pick, so the author
-  can discuss "which abstractions could be removed" at the defense (comments/activity would be transaction scripts).
+  can discuss "which abstractions could be removed" at the defense (attachments/activity would be transaction scripts).
 
 ### Ch. 11 Evolving design decisions
 - Subdomain types change (core↔generic↔supporting); the "pain" of a design that no longer fits is the signal.

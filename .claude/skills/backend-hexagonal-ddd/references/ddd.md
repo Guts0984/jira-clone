@@ -43,7 +43,7 @@ Sources (read 2026-12-09):
 - Outside code holds references only to the root.
 - Aggregates are the unit of loading and saving; a transaction should not span multiple aggregates.
 - Project action: see `learning-ddd-khononov.md` ch. 6 and the backend SKILL §2 — Project (with its members), Task,
-  Comment, Attachment, Import are aggregates referenced by ID; one aggregate per transaction with documented exceptions.
+  Attachment, Import are aggregates referenced by ID; one aggregate per transaction with documented exceptions.
 
 ## Further reading named by Fowler
 Evans, *Domain-Driven Design* (2003); Vernon, *Implementing Domain-Driven Design* (2013) — best on context maps.

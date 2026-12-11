@@ -11,4 +11,6 @@ export const API_PATHS = {
   tasks: '/api/v1/projects/{projectId}/tasks',
   task: '/api/v1/projects/{projectId}/tasks/{taskId}',
   taskStatus: '/api/v1/projects/{projectId}/tasks/{taskId}/status',
+  imports: '/api/v1/projects/{projectId}/imports',
+  import: '/api/v1/projects/{projectId}/imports/{importId}',
 } as const;

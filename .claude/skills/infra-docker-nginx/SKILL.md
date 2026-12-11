@@ -1,6 +1,6 @@
 ---
 name: infra-docker-nginx
-description: Use for Docker/Compose, Nginx (edge proxy + per-IP rate limiting), GitHub Actions CI, Redis/BullMQ operations, backups, and the runbook failure labs in this repo.
+description: Use for Docker/Compose, Nginx (edge proxy + per-IP rate limiting), GitHub Actions CI, Redis/BullMQ operations, backups, and the runbook in this repo.
 ---
 
 # Infra: Compose, Nginx, CI, reliability
@@ -13,7 +13,7 @@ Theory/citations: `references/nginx.md`, `references/docker-compose.md`. Re-fetc
 |---|---|---|---|
 | `nginx` | nginx (stable, alpine) | **only public port** (80, optional 443) | `/api/` → backend, rest → frontend; rate limit auth by IP |
 | `frontend` | apps/web standalone | no | `API_INTERNAL_URL=http://backend:3000` |
-| `backend` | apps/api | no | scalable to 2 replicas (lab 8) — no `container_name`, no host ports |
+| `backend` | apps/api | no | scalable to 2 replicas — no `container_name`, no host ports |
 | `worker` | apps/worker | no | `stop_grace_period` ≥ longest batch |
 | `migrate` | apps/api image, different command | no | one-shot `migration:run`; others `depends_on: service_completed_successfully` |
 | `postgres` | postgres (pinned major) | no (dev override may publish) | healthcheck `pg_isready`, volume `postgres_data` |
@@ -95,8 +95,7 @@ Jobs: `install` (pnpm cache, `pnpm install --frozen-lockfile`) → `lint` (eslin
 `e2e` (compose up, Supertest + Playwright) → `build-images` (buildx with cache). Migrations up/down/up check runs in
 integration. No paid services, no deploy (decision #11).
 
-## Runbook labs
+## Runbook
 
-Each lab in `docs/runbook.md` has: goal · commands · expected · actual output (pasted) · explanation.
-Labs 1–8 from the assignment + lab 9 "Nginx auth rate limit" (burst then 429 with JSON envelope; other routes unaffected;
-spoofed `X-Forwarded-For` doesn't bypass it). Only on disposable local data.
+`docs/runbook.md`: Nginx auth rate limit check (burst then 429 with JSON envelope; other routes unaffected; spoofed
+`X-Forwarded-For` doesn't bypass it), backup/restore, troubleshooting. Only on disposable local data.

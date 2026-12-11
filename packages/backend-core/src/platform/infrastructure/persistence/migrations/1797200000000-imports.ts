@@ -29,7 +29,7 @@ export class Imports1797200000000 implements MigrationInterface {
         import_id uuid NOT NULL REFERENCES imports (id) ON DELETE RESTRICT,
         row_number int NOT NULL CHECK (row_number >= 1),
         outcome text NOT NULL CHECK (outcome IN ('SUCCEEDED', 'FAILED')),
-        task_id uuid REFERENCES tasks (id) ON DELETE RESTRICT,
+        task_id uuid REFERENCES tasks (id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED,
         error text,
         created_at timestamptz NOT NULL DEFAULT now(),
         PRIMARY KEY (import_id, row_number),

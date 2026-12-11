@@ -20,7 +20,7 @@ deduplicate (ch. 9, 15).
 - **Storage port** (`FileStorage`) with a filesystem adapter on the `uploads_data` volume; random storage keys; the
   user's file name is only displayed (#58). Never served as static files.
 - **File first, then database; compensate (#31):** if saving the details fails, delete the file. A crash between the
-  two steps leaves an orphan → files older than a day that no row references are deleted by a manual cleanup procedure (the scheduled job W6 was cut, #96).
+  two steps leaves an orphan → files older than a day that no row references are deleted by a manual cleanup procedure.
   Deleting an attachment: row first, then file; a failed file delete leaves an orphan for the same procedure.
   **Manual orphan cleanup:** list `storage_key` from `attachments` (and stored import files once B14 exists), list files
   in `/app/uploads` older than 24 h (`find /app/uploads -type f -mmin +1440`), delete the files not in the list. The age
@@ -38,5 +38,5 @@ deduplicate (ch. 9, 15).
 ## Consequences
 - + "Saved but never sent" and "sent but lost" both recover automatically (AC11).
 - + Duplicates are harmless by design; we promise **at-least-once**, never exactly-once.
-- − More moving parts: relay, re-send, orphan cleanup. Relay and re-send have integration tests (W2, W5); orphan cleanup is manual (#96).
+- − More moving parts: relay, re-send, orphan cleanup. Relay has integration tests (W2), repeated import runs too (W4); orphan cleanup is manual.
 - − A re-send may run a job twice. Correctness relies on the idempotency checks above.

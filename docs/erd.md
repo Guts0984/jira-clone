@@ -23,8 +23,6 @@ erDiagram
     projects ||--|{ project_members : "has"
     projects ||--o{ tasks : "contains"
     users |o--o{ tasks : "assignee of"
-    tasks ||--o{ comments : "has"
-    users ||--o{ comments : "author of"
     tasks ||--o{ attachments : "has"
     users ||--o{ attachments : "uploader of"
     projects ||--o{ activity_logs : "has"
@@ -49,7 +47,6 @@ erDiagram
 | — (counter per email, #52) | `login_throttle` | none: only changed by single atomic statements |
 | Project (with members, #49) | `projects` + `project_members` | `projects`: any member change bumps the project's version |
 | Task | `tasks` | `tasks` |
-| Comment | `comments` | `comments` |
 | Attachment | `attachments` (+ file on the uploads volume) | `attachments` |
 | Import | `imports` + `import_rows` | `imports` |
 | — (records of events, not aggregates) | `activity_logs`, `outbox_messages` | none: never updated (activity) / only marked sent and processed (outbox) |
@@ -120,7 +117,7 @@ it. Removing a member deletes the row; activity keeps the history.
 **`tasks`**
 | Column | Type | Rules |
 |---|---|---|
-| id | uuid | PK; also `UQ (id, project_id)` so comments and attachments can point at "this task **in this project**" |
+| id | uuid | PK; also `UQ (id, project_id)` so attachments can point at "this task **in this project**" |
 | project_id | uuid | NN, FK projects |
 | title | text | NN, trimmed, 1–150 (#44) |
 | description | text | NN, default `''`, ≤ 5000 |
@@ -130,24 +127,13 @@ it. Removing a member deletes the row; activity keeps the history.
 | due_date | date | may be in the past (#43) |
 | import_id | uuid | FK imports; set when the task came from an import (#30) |
 | version | int | NN |
-| deleted_at | timestamptz | null = visible. **Soft delete**: a deleted task is hidden but kept, so activity, comments and import rows still point at something |
-
-**`comments`**
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | PK |
-| project_id, task_id | uuid | NN. **One FK on both** → `tasks (project_id, id)`: a comment can't sit on a task of another project |
-| author_id | uuid | NN, FK users |
-| body | text | NN, 1–2000 characters, not only spaces (#54) |
-| version | int | NN |
-
-Deleting a comment deletes the row (soft delete is only required for tasks). "Edited" = `updated_at > created_at`.
+| deleted_at | timestamptz | null = visible. **Soft delete**: a deleted task is hidden but kept, so activity, attachments and import rows still point at something |
 
 **`attachments`**
 | Column | Type | Rules |
 |---|---|---|
 | id | uuid | PK |
-| project_id, task_id | uuid | NN, one FK → `tasks (project_id, id)` (as comments) |
+| project_id, task_id | uuid | NN, one FK → `tasks (project_id, id)` |
 | uploader_id | uuid | NN, FK users |
 | file_name | text | NN, 1–255. The name the Uploader gave; **only displayed**, never used as a path (#58) |
 | content_type | text | NN, `application/pdf` / `image/png` / `image/jpeg`, detected from the content |
@@ -155,7 +141,7 @@ Deleting a comment deletes the row (soft delete is only required for tasks). "Ed
 | storage_key | text | NN, UQ. Random; the only name used on disk (no path traversal) |
 | version | int | NN |
 
-Deleting an attachment deletes the row, then the file. If deleting the file fails, the file stays as an orphan; the manual cleanup in ADR 0005 removes it (#31, #96).
+Deleting an attachment deletes the row, then the file. If deleting the file fails, the file stays as an orphan; the manual cleanup in ADR 0005 removes it (#31).
 
 **`activity_logs`**: one row per domain event, written in the same transaction as the change (#17).
 | Column | Type | Rules |
@@ -164,8 +150,8 @@ Deleting an attachment deletes the row, then the file. If deleting the file fail
 | project_id | uuid | NN, FK projects |
 | actor_id | uuid | FK users; **null = System** (e.g. the unassign policy) |
 | action | text | NN, the event name (`TaskStatusChanged`, `MemberRemoved` …) |
-| entity_type | text | NN, `Project` / `Member` / `Task` / `Comment` / `Attachment` / `Import` |
-| entity_id | uuid | NN. **No FK** on purpose: the history outlives deleted comments and attachments |
+| entity_type | text | NN, `Project` / `Member` / `Task` / `Attachment` / `Import` |
+| entity_id | uuid | NN. **No FK** on purpose: the history outlives deleted attachments |
 | occurred_at | timestamptz | NN |
 | metadata | jsonb | NN, default `{}`. Event details such as `{from, to}` or `importId`. Never secrets, passwords, cookies |
 
@@ -184,7 +170,7 @@ has no way to change activity. Identity events (log in, refresh) aren't project 
 | file_name | text | NN, displayed only |
 | storage_key | text | NN, UQ |
 | total_rows | int | NN, 1–10 000 (counted when requested, #29) |
-| processed, succeeded, failed | int | NN, ≥ 0, **`processed = succeeded + failed ≤ total_rows`** |
+| succeeded, failed | int | NN, ≥ 0, **`succeeded + failed ≤ total_rows`**; `processed` is not stored, it is `succeeded + failed` |
 | next_row_number | int | NN, default 1. Where to continue after a crash |
 | failure_reason | text | set only when `FAILED` |
 | started_at, finished_at | timestamptz | |
@@ -213,7 +199,7 @@ has no way to change activity. Identity events (log in, refresh) aren't project 
 | attempts | int | NN, default 0 |
 | last_error | text | |
 
-No `updated_at`. Processed rows are kept: the maintenance job (W6) was cut (#96).
+No `updated_at`. Processed rows are kept.
 
 ---
 
@@ -231,9 +217,9 @@ instead of wiping data. `RESTRICT` rather than the default `NO ACTION` because w
 | refresh_sessions.replaced_by_id → refresh_sessions | SET NULL | Old sessions may be cleaned up later; the chain just ends |
 | every FK → users (sessions, members, assignee, author, uploader, actor, requester) | RESTRICT | Users are never deleted; removing one would rewrite history |
 | tasks, activity_logs, imports → projects | RESTRICT | Projects are archived, never deleted |
-| comments, attachments → tasks; import_rows.task_id → tasks | RESTRICT | Tasks are soft-deleted, never removed |
+| attachments → tasks; import_rows.task_id → tasks | RESTRICT | Tasks are soft-deleted, never removed |
 | tasks.import_id → imports | RESTRICT | Imports are kept as a record |
-| activity_logs.entity_id | no FK | History must survive deleted comments/attachments |
+| activity_logs.entity_id | no FK | History must survive deleted attachments |
 | login_throttle.email | no FK | Must also count emails nobody registered (#52) |
 
 ---
@@ -255,9 +241,8 @@ partial indexes). B10 checks the task-list ones with `EXPLAIN ANALYZE` on 10 000
 | Membership check for every request (`FOR SHARE`) | PK `project_members (project_id, user_id)` |
 | "My projects" | `project_members (user_id)` |
 | One Owner per project | partial unique `project_members (project_id) WHERE role = 'OWNER'` |
-| Comments of a task, oldest first | `comments (task_id, created_at, id)` |
-| Attachments of a task | `attachments (task_id, created_at, id)` |
-| Activity of a project, newest first | `activity_logs (project_id, occurred_at DESC, id DESC)` |
+| Attachments of a task | `attachments (project_id, task_id, created_at DESC, id DESC)` |
+| Activity of a project, newest first (SQL checks) | `activity_logs (project_id, occurred_at DESC, id DESC)` |
 | Outbox polling (`FOR UPDATE SKIP LOCKED`) | `outbox_messages (occurred_at, id) WHERE published_at IS NULL` |
 | Re-send jobs that were lost (#66) | `outbox_messages (published_at) WHERE processed_at IS NULL AND published_at IS NOT NULL` |
 | Import progress / report | PK `imports (id)`; PK `import_rows (import_id, row_number)` (report filters `outcome = 'FAILED'`, at most 10 000 rows) |

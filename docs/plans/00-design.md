@@ -52,7 +52,7 @@ Each subpart below has the same parts:
 4. **Context map** (one small Mermaid diagram) with the book's pattern names (decision #51): Identity offers a small
    published `UserDirectory` → Project Management translates it (anticorruption layer); Imports follows Project
    Management's model (conformist). List which events are public (#50).
-5. **Aggregates**: Project (with members, #49), Task, Comment, Attachment, Import, User, Session. For each: its rules and
+5. **Aggregates**: Project (with members, #49), Task, Attachment, Import, User, Session. For each: its rules and
    **why its boundary is where it is** (does this data have to be exactly up to date for the rule? book ch. 6).
 6. **Rules that span aggregates** and how each is handled:
    - "assignee must be a member": read the Project when assigning
@@ -98,7 +98,7 @@ Each subpart below has the same parts:
 versions), ch. 9 (outbox).
 
 **Steps:**
-1. **ERD (Mermaid)** for: users, refresh_sessions, login_throttle (P2), projects, project_members, tasks, comments,
+1. **ERD (Mermaid)** for: users, refresh_sessions, login_throttle (P2), projects, project_members, tasks,
    attachments, activity_logs, imports, import_rows, outbox_messages.
 2. **Which tables form which aggregate** (e.g. `projects` + `project_members` = Project, one `version` on `projects`).
 3. **Per table**: columns and types (UUID, timestamptz), keys, what happens on delete and why, unique rules (one membership per

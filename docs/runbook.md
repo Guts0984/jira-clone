@@ -1,12 +1,8 @@
-# Runbook — Docker failure labs
+# Runbook
 
-Every lab runs only on a disposable local stack (`docker compose up --build`), never on real data.
-Format per lab: goal · commands · expected · actual output (pasted) · explanation. Labs 1–8 come from the
-assignment and are written in Q3.
+Checks and procedures for a local stack (`docker compose up --build`), never on real data.
 
-## Lab 9 — Nginx per-IP auth rate limit
-
-**Status:** stub (I4). Actual output and explanation are filled in during Q3.
+## Nginx per-IP auth rate limit
 
 **Goal:** show that login/register/refresh are limited per client IP at the edge, that the limit can't be bypassed
 with forged headers or path variants, and that other routes are not affected.
@@ -27,8 +23,8 @@ docker compose logs nginx | grep -E 'limiting requests|rl=REJECTED'
 - `GET /api/v1/auth/login` and `/api/v1/health/live` are not limited.
 - Nginx error log: `limiting requests` at `warn`; access log: `rl=REJECTED`.
 
-**Actual:** _(Q3)_
+**Actual:** _(Q4)_
 
-**Explanation:** _(Q3)_ Key points: the key is `$binary_remote_addr` (the TCP peer, which a client can't forge);
+**Explanation:** Key points: the key is `$binary_remote_addr` (the TCP peer, which a client can't forge);
 non-POST requests get an empty key and are not counted; the counter lives in one Nginx instance's shared memory,
 so several Nginx hosts would count separately.

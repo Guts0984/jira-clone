@@ -23,6 +23,7 @@ type TaskState = {
   priority: Priority;
   assigneeId: string | null;
   dueDate: DueDate | null;
+  importId: string | null;
   deletedAt: Date | null;
 };
 
@@ -49,6 +50,7 @@ export class Task extends AggregateRoot {
     priority?: Priority;
     assigneeId?: string | null;
     dueDate?: DueDate | null;
+    importId?: string;
     actorId: string;
     now: Date;
   }): Task {
@@ -62,12 +64,16 @@ export class Task extends AggregateRoot {
         priority: props.priority ?? DEFAULT_PRIORITY,
         assigneeId: props.assigneeId ?? null,
         dueDate: props.dueDate ?? null,
+        importId: props.importId ?? null,
         deletedAt: null,
       },
       1,
     );
     task.recordEvent(
-      new TaskCreated(task.ids, props.actorId, props.now, { title: props.title.value }),
+      new TaskCreated(task.ids, props.actorId, props.now, {
+        title: props.title.value,
+        ...(props.importId === undefined ? {} : { importId: props.importId }),
+      }),
     );
     if (task.state.assigneeId) {
       task.recordEvent(
@@ -101,6 +107,9 @@ export class Task extends AggregateRoot {
   }
   get dueDate(): DueDate | null {
     return this.state.dueDate;
+  }
+  get importId(): string | null {
+    return this.state.importId;
   }
   get deletedAt(): Date | null {
     return this.state.deletedAt;

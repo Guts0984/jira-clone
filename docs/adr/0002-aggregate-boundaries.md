@@ -9,7 +9,7 @@ other aggregates by id; keep them small (ch. 6). The assignment: "Task and Proje
 all tasks into Project" (§5.2).
 
 ## Options
-1. **Big Project aggregate** with tasks, comments, attachments inside: every rule is local, but each change locks and
+1. **Big Project aggregate** with tasks and attachments inside: every rule is local, but each change locks and
    loads the whole project; concurrent edits on different tasks conflict.
 2. **One aggregate per table**: tiny, but the member rules (one Owner, Admin limits) would span aggregates.
 3. **Boundaries by the consistency test**: "if this data were a moment out of date, could the rule be broken?"
@@ -18,7 +18,7 @@ all tasks into Project" (§5.2).
 Option 3 (`architecture.md` §4):
 - **Project with its members** (#49): member rules compare members with each other, so the list must be exact. Few
   members → cheap to load.
-- **Task**, **Comment**, **Attachment**: separate. Their rules never look at sibling items.
+- **Task**, **Attachment**: separate. Their rules never look at sibling items.
 - **Import**: process manager (ADR 0010). **User**, **Session** in Identity.
 - **One aggregate per transaction.** Rules needing two aggregates are handled by a **read** at decision time (assignee
   must be a member), a **policy** later (member removed → unassign, ADR 0010), or one of three **documented exceptions**:
@@ -32,7 +32,7 @@ Option 3 (`architecture.md` §4):
 Records of events (activity entries, outbox rows) are written in the same transaction; they're not aggregates.
 
 ## Consequences
-- + Small transactions, few lock conflicts; a task edit never blocks a comment.
+- + Small transactions, few lock conflicts; a task edit never blocks an attachment upload.
 - + Every rule has exactly one place in code, testable without a database.
 - − "Member removed → unassign" is eventually consistent (#36); the UI shows "former member" meanwhile.
 - − Use cases must read Project for role and archive checks before touching other aggregates (ADR 0003).

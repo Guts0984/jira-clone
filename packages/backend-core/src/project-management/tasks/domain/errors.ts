@@ -1,6 +1,6 @@
 import { DomainError } from '../../../platform/domain/domain-error.js';
 
-export type TaskField = 'title' | 'description' | 'dueDate';
+export type TaskField = 'title' | 'description' | 'dueDate' | 'priority';
 
 export class InvalidTaskInput extends DomainError {
   readonly code = 'VALIDATION_FAILED';

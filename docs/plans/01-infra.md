@@ -28,7 +28,7 @@ https://nextjs.org/docs/app/getting-started/installation , https://vitest.dev/gu
 - [x] `infra/docker/api.Dockerfile`, `worker.Dockerfile`, `web.Dockerfile`: multi-stage, frozen lockfile, `pnpm deploy --prod`
   (api/worker), standalone (web) with `public` + `.next/static` copied, non-root user, exec-form CMD.
 - [x] Root `.dockerignore`.
-- [x] Also a deliberately naive `infra/docker/api.single-stage.Dockerfile` for lab 7 (marked "lab only").
+- [x] Also a deliberately naive `infra/docker/api.single-stage.Dockerfile` to compare image sizes with the multi-stage one.
 **Done when:** `docker build` succeeds for all three; containers start and answer health; `docker run --user` shows non-root.
 **Review focus:** layer order & cache, what ends up in the runtime image.
 
@@ -63,7 +63,7 @@ varindex, Docker Hub nginx page (templates/envsubst section), OWASP HTTP Headers
 - [x] Backend: Express `trust proxy` = 1 hop; request-id middleware reads `X-Request-Id` (generates if absent).
 - [x] `scripts/check-rate-limit.sh`: hits login N times, asserts 429 after the burst, asserts JSON body, asserts
   `/api/v1/health` not limited, asserts spoofed `X-Forwarded-For` doesn't reset the counter.
-- [x] `docs/runbook.md` lab 9 stub (filled with real output in Q3).
+- [x] `docs/runbook.md`: Nginx rate-limit check.
 **Done when:** script passes against `docker compose up`; `nginx -t` passes in the container.
 **Review focus:** the regex location only matches the three endpoints; envsubst doesn't touch Nginx `$variables`.
 

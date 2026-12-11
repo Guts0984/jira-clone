@@ -28,6 +28,7 @@ function taskIn(status: TaskStatus): Task {
       priority: 'MEDIUM',
       assigneeId: null,
       dueDate: null,
+      importId: null,
       deletedAt: null,
     },
     3,

@@ -27,7 +27,7 @@ explain and change every line **without AI** at the defense, so you implement **
    and **STOP**. Wait for the user ("approved", "next", or change requests).
 7. Change requests from review are handled inside the same subpart (it stays `[~]`).
 
-Status legend in plans: `[ ]` todo · `[~]` done, awaiting review · `[x]` approved · `[!]` blocked (reason written next to it) · `[-]` cut (reason in `docs/decisions.md` #96).
+Status legend in plans: `[ ]` todo · `[~]` done, awaiting review · `[x]` approved · `[!]` blocked (reason written next to it).
 
 ## 2. Skills to load
 
@@ -36,7 +36,7 @@ Status legend in plans: `[ ]` todo · `[~]` done, awaiting review · `[x]` appro
 | Starting/finishing any subpart | `subpart-workflow` |
 | Anything in `apps/api`, `apps/worker`, `packages/backend-core`, and design docs (D0–D5) | `backend-hexagonal-ddd` |
 | Anything in `apps/web` | `frontend-fsd-nextjs` |
-| Docker, Compose, Nginx, CI, Redis/BullMQ ops, runbook labs | `infra-docker-nginx` |
+| Docker, Compose, Nginx, CI, Redis/BullMQ ops, runbook | `infra-docker-nginx` |
 
 ## 3. Architecture in one screen
 
@@ -46,7 +46,7 @@ Status legend in plans: `[ ]` todo · `[~]` done, awaiting review · `[x]` appro
 The Fowler pages in the assignment are only overviews.
 
 **Strategy before tactics.** Ubiquitous language (`docs/ubiquitous-language.md`) → subdomains (core: task workflow,
-project membership & access; supporting: import, comments, attachments, activity; generic: identity, storage, rate
+project membership & access; supporting: import, attachments, activity; generic: identity, storage, rate
 limiting, queue) → bounded contexts **Identity**, **Project Management**, **Imports** (decision #18) → context map
 (Identity open-host service → PM anticorruption layer; Imports conformist to PM).
 
@@ -65,7 +65,7 @@ one pattern; DDD is the methodology, not a third architecture). Same structure i
 - Controllers only translate transport → command → use case → response DTO. No business logic.
 - Ports are bound with Symbol tokens (TS interfaces don't exist at runtime).
 - Domain errors are not HTTP exceptions; one filter maps them to 400/403/404/409.
-- **Aggregates**: Project (with its members), Task, Comment, Attachment, Import (process manager), User, Session.
+- **Aggregates**: Project (with its members), Task, Attachment, Import (process manager), User, Session.
   **One aggregate per transaction**; the only exception is an import batch creating new tasks (decision #19).
   Optimistic concurrency (`version`) on every aggregate.
 - **Domain events** recorded by aggregates → written to `activity_logs` (and public ones to the outbox) in the same

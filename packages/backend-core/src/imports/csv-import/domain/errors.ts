@@ -17,3 +17,8 @@ export class ImportNotFound extends DomainError {
     super('Import not found');
   }
 }
+
+export class ImportRowInvalid extends DomainError {
+  readonly code = 'VALIDATION_FAILED';
+  readonly kind = 'invalid';
+}

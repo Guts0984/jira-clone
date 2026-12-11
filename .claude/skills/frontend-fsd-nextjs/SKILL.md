@@ -22,7 +22,7 @@ apps/web/
     _pages/                    # FSD pages layer: one slice per screen (login+register may share a slice)
     widgets/                   # big reusable blocks (project-sidebar, task-board) — only if reused or page has several big blocks
     features/                  # user interactions reused across pages (change-task-status, create-task, import-tasks …)
-    entities/                  # task, project, user, member, comment, attachment, activity, import
+    entities/                  # task, project, user, member, import
     api/ config/ ui/ helpers/  # the FSD shared layer, directly in src (no shared/ folder, decision #91)
 ```
 

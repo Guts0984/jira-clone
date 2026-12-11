@@ -20,7 +20,7 @@ return data from the model it just changed).
 | CSRF | Every `POST`/`PATCH`/`DELETE` except register, login and refresh sends header `X-CSRF-Token` = value of the `csrf_token` cookie (P5). Register, login, refresh and logout are protected by the exact `Origin` check + `Sec-Fetch-Site` only. A request without `Origin` is rejected (#87). |
 | Paging | Query `page` (≥ 1, default 1) and `limit` (1–100, default 20). Response `{ items, total, page, limit }`. |
 | Order | Every list has a fixed order and ends with `id` as tie-breaker, so pages never overlap. |
-| Version | Edits of a task, a project's details and a comment send the `version` the user saw. If someone saved first → 409 `VERSION_CONFLICT`, nothing changes. Deleting a task sends `?version=`. |
+| Version | Edits of a task and a project's details send the `version` the user saw. If someone saved first → 409 `VERSION_CONFLICT`, nothing changes. Deleting a task sends `?version=`. |
 | Response headers | Every response: `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Request-Id`. (OWASP REST cheat sheet.) |
 | API docs | Swagger UI and the JSON document are served **only outside production**: NestJS serves them to anyone, guards don't apply. The JSON is exported to a file for `packages/contracts` (#13). |
 
@@ -53,23 +53,9 @@ type TaskSummary = {
 };
 type Task = TaskSummary & { description: string; importId: string | null };
 
-type Comment = {
-  id: string; body: string; author: Person; edited: boolean;
-  canEdit: boolean; canDelete: boolean;          // worked out by the server for the caller
-  version: number; createdAt: string; updatedAt: string;
-};
-
 type Attachment = {
-  id: string; fileName: string; contentType: 'application/pdf' | 'image/png' | 'image/jpeg';
-  sizeBytes: number; uploader: Person; canDelete: boolean; createdAt: string;
-};
-
-type ActivityEntry = {
-  id: string; action: string;                    // event name, e.g. 'TaskStatusChanged'
-  entityType: 'Project' | 'Member' | 'Task' | 'Comment' | 'Attachment' | 'Import';
-  entityId: string; actor: Person | null;        // null = System (e.g. unassign after removal)
-  details: Record<string, unknown>;              // e.g. { from: 'TODO', to: 'IN_PROGRESS' }
-  occurredAt: string;
+  id: string; taskId: string; fileName: string; contentType: 'application/pdf' | 'image/png' | 'image/jpeg';
+  sizeBytes: number; uploader: Person; createdAt: string;
 };
 
 type ImportProgress = {
@@ -217,40 +203,21 @@ Field rules: title 1–150, trimmed (#44); description ≤ 5000; priority defaul
 
 **While a removed member's tasks are still assigned (#36):** the task shows `assignee.isMember: false`. The UI labels them
 "former member" and the assignee picker doesn't offer them. The label disappears when the follow-up unassigns the task,
-usually within seconds; it appears in activity as *Task Unassigned* by System.
+usually within seconds; the activity log records it as *Task Unassigned* by System.
 
-### 3.5 Comments
-
-| Endpoint | Who | Request | Success | Errors |
-|---|---|---|---|---|
-| `GET …/tasks/:taskId/comments` | O A M V | `?page&limit` | **200** `Page<Comment>`, oldest first | 404 |
-| `POST …/tasks/:taskId/comments` | O A M | `{ body }` | **201** `Comment`; caller is the Author | 400, 403, 404 |
-| `PATCH …/tasks/:taskId/comments/:commentId` | Author | `{ body, version }` | **200** `Comment` | 400, 403, 404, 409 `VERSION_CONFLICT` |
-| `DELETE …/tasks/:taskId/comments/:commentId` | Author, O, A | — | **204** | 403, 404 |
-
-`…` = `/projects/:projectId`. Body 1–2000 characters, not blank (#54).
-
-### 3.6 Attachments
+### 3.5 Attachments
 
 | Endpoint | Who | Request | Success | Errors |
 |---|---|---|---|---|
-| `GET …/tasks/:taskId/attachments` | O A M V | `?page&limit` | **200** `Page<Attachment>`, newest first | 404 |
-| `POST …/tasks/:taskId/attachments` | O A M | `multipart/form-data`, field `file` | **201** `Attachment`; caller is the Uploader | 400, 403, 404, 413, 415 |
-| `GET …/tasks/:taskId/attachments/:attachmentId` | O A M V | — | **200** the file bytes | 404 |
+| `GET …/tasks/:taskId/attachments` | O A M V | — | **200** `Attachment[]`, newest first | 404 |
+| `POST …/tasks/:taskId/attachments` | O A M | `multipart/form-data`, field `file` | **201** `Attachment`; caller is the Uploader | 400, 403, 404, 413 |
+| `GET …/tasks/:taskId/attachments/:attachmentId/download` | O A M V | — | **200** the file bytes | 404 |
 | `DELETE …/tasks/:taskId/attachments/:attachmentId` | Uploader, O, A | — | **204** | 403, 404 |
 
 Download headers: stored `Content-Type`, `Content-Disposition: attachment; filename*=UTF-8''<encoded name>`,
 `X-Content-Type-Options: nosniff`. Files are never served as public static files. File name ≤ 255 (#58).
 
-### 3.7 Activity
-
-| Endpoint | Who | Request | Success | Errors |
-|---|---|---|---|---|
-| `GET /projects/:projectId/activity` | O A M V | `?page&limit&entityId=` (entityId optional, e.g. one task's history) | **200** `Page<ActivityEntry>`, newest first | 400, 404 |
-
-There is no way to change activity (no POST/PATCH/DELETE).
-
-### 3.8 Imports
+### 3.6 Imports
 
 | Endpoint | Who | Request | Success | Errors |
 |---|---|---|---|---|

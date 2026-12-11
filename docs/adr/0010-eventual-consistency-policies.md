@@ -29,4 +29,4 @@ involved are only eventually consistent (ch. 9, 12).
 - + Removing a member is one quick action; history shows each unassignment.
 - + Import survives crashes and respects permission changes.
 - − A short window where data disagrees (#36), visible in the UI and explained in the API (`isMember: false`).
-- − Policies must be idempotent and tested for repeated delivery (W3, W5).
+- − Policies must be idempotent and tested for repeated delivery (W3, W4).

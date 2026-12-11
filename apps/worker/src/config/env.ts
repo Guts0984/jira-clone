@@ -6,6 +6,7 @@ const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   DB_POOL_SIZE: z.coerce.number().int().min(1).max(50).default(5),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+  UPLOADS_DIR: z.string().min(1).default('/app/uploads'),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -5,6 +5,7 @@ export {
   type ImportStatus,
 } from './csv-import/domain/import.js';
 export {
+  IMPORT_BATCH_SIZE,
   IMPORT_HEADER,
   IMPORT_MAX_BYTES,
   IMPORT_MAX_ROWS,

@@ -13,6 +13,7 @@ describe('loadEnv (worker)', () => {
       NODE_ENV: 'development',
       LOG_LEVEL: 'info',
       DB_POOL_SIZE: 5,
+      UPLOADS_DIR: '/app/uploads',
     });
   });
 

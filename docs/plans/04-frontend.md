@@ -77,23 +77,9 @@ docs for Next.js; Next.js server & client components; Next.js proxy.
 controls shown per role; errors from backend (403/409) displayed.
 **Done when:** manual check per role + one Playwright test (admin cannot grant Admin).
 
-### F8 — Attachments UI (shrunk) `[ ]`
-**Depends on:** F6, B12
-**Scope (no comments, #96):** attachments card on the task page: list, upload with a client-side type/size pre-check
-(server still validates), download link, delete (uploader or Owner/Admin).
-**Done when:** Playwright: upload PDF ok, `.exe` renamed `.pdf` rejected with a message.
-
-### F9 — Activity view (simple) `[ ]`
-**Depends on:** F4, B13
-**Scope (#96):** "Activity" tab in the project shell: list with actor, action text (`ACTION_LABELS` map in
-`entities/activity`, unknown actions shown as is), time; pager; loading/empty/error states. No filters, no test beyond
-the page rendering in an existing e2e flow.
-
-### F10 — CSV import UI `[ ]`
+### F10 — CSV import UI `[~]`
 **Depends on:** F4, W4
 **Scope:** `features/import-tasks`: upload (Owner/Admin), receive `importId`, polling with `refetchInterval` that stops at
 terminal status, progress bar (processed/total, succeeded, failed), error report table with row numbers, link to tasks.
 **Done when:** Playwright with a small CSV (with invalid rows) shows correct counters and stops polling.
 
-### F11 — Accessibility & responsive pass `[-]`
-Cut by the author (#96). Each screen is still built with labels, keyboard use and 360/768/1280 px checks (decision #89).

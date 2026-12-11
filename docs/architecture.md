@@ -19,8 +19,8 @@ Subdomains are **found**, not designed (book ch. 1). The book's tests:
 | Task workflow (statuses, transitions, assignee, concurrent edits) | **Core** | This is what makes a tracker useful; most rules live here; most likely to change (new statuses, rules per project). | Domain model with value objects; most unit tests. |
 | Membership & access (roles, Owner rules, archive) | **Core** | Every action depends on it; mistakes leak data. Rules compare members with each other. | Domain model; members inside the Project aggregate. |
 | Bulk import | **Supporting** (#41) | No edge on its own: reading a file and creating tasks. Hard parts (resume, retries) are reliability, not business rules. | Process manager; the book would allow simpler code, we keep the same structure (#16). |
-| Comments, attachments | **Supporting** | Create / edit / delete with a few ownership rules. | The book would pick transaction scripts; we keep the domain model (#16, ADR 0008). |
-| Activity | **Supporting** | Read-only list built from events; no rules of its own. | A read model, not an aggregate (#17). |
+| Attachments | **Supporting** | Upload / download / delete with a few ownership rules. | The book would pick transaction scripts; we keep the domain model (#16, ADR 0008). |
+| Activity | **Supporting** | Immutable log written from events; no rules of its own. | Records of events, not an aggregate (#17). |
 | Identity & sessions | **Generic** | Everyone does it the same way; mistakes are security bugs. | Use proven algorithms and libraries (Argon2id, standard token handling); built here only because the assignment asks. |
 | File storage, rate limiting, background work | **Generic** | Solved problems. | Adopt: file volume behind a storage port, Nginx limits, BullMQ. |
 
@@ -34,7 +34,7 @@ context is a set of modules in one codebase, kept apart by import rules (ADR 000
 | Context | Purpose | Subdomains | Aggregates | Offers to others |
 |---|---|---|---|---|
 | **Identity** | Who you are | Identity & sessions | User, Session | `UserDirectory`: find a User by email; display names for a list of User ids |
-| **Project Management** | What the team works on and who may do what | Task workflow, membership & access, comments, attachments, activity | Project (with members), Task, Comment, Attachment | Use cases for creating tasks and reading a member's role (used by Imports) |
+| **Project Management** | What the team works on and who may do what | Task workflow, membership & access, attachments, activity log | Project (with members), Task, Attachment | Use cases for creating tasks and reading a member's role (used by Imports) |
 | **Imports** | Turning a file into tasks | Bulk import | Import | Import progress and report (to the UI only) |
 
 **Where the language changes:** "User / email / session" (Identity) becomes "member / role" once a User is added to a
@@ -82,8 +82,7 @@ Yes → it belongs inside. No → keep it outside and reference it by id. Each a
 |---|---|---|---|
 | **Project** (#49) | details, archived flag, **members** (User id + role) | exactly one Owner; Owner never removed or changed (#25); Admin only manages Member role and Viewers (#24); one membership per User; archived → nothing changes, archive is final (#23); only the Owner archives | The member rules compare members with each other. Two Admins acting at the same moment on a stale list could break "exactly one Owner". Projects have few members, so loading them is cheap. |
 | **Task** | title, description, status, priority, assignee (User id), due date, deleted flag | field limits; allowed transitions; no change after delete; no overwrite of a newer version | A task's rules never look at other tasks. A project can have thousands of tasks, so they can't live inside Project (assignment §5.2). |
-| **Comment** | text, Author, task id | only the Author edits; Author, Owner or Admin deletes | Comments don't constrain each other or the task. If they were inside Task, adding a comment would conflict with someone moving the task. |
-| **Attachment** | name, type, size, storage reference, Uploader, task id | ≤ 10 MiB; PDF/PNG/JPEG; Uploader, Owner or Admin deletes | Same as Comment. The file bytes live outside, behind the storage port. |
+| **Attachment** | name, type, size, storage reference, Uploader, task id | ≤ 10 MiB; PDF/PNG/JPEG; Uploader, Owner or Admin deletes | Attachments don't constrain each other or the task; inside Task, an upload would conflict with someone moving the task. The file bytes live outside, behind the storage port. |
 | **Import** (process manager) | Requester, project id, import status, counters, position in the file, report | status only moves forward to a final one; each row counted once; processed = succeeded + failed ≤ total | Its state changes every batch, independent of anything else. It **drives** the process (book ch. 9). |
 | **User** | email, password (hashed), display name (#46) | email well-formed; display name 1–100 | One person's account; no rule needs other Users, except unique email (below). |
 | *Login attempts* (not an aggregate, #52) | failed-login count and lock **per email** | lock after too many failures | Kept apart from User so emails nobody registered are throttled too, and the lock reveals nothing. Changed only by single atomic updates. |
@@ -101,8 +100,8 @@ Rules that need more than one aggregate can't be guarded by a single aggregate. 
 | The actor may do this (role, not archived) | Project → any | **Read** the actor's membership and the project at the start, with a read lock on the membership (#35) | Immediate |
 | Assignee must be a member of the task's project | Project → Task | **Read** Project when assigning (domain service *AssigneeEligibility*) | Immediate at assign time |
 | Removed member's tasks get unassigned | Project → Task | **Policy** *when Member Removed → Unassign Task*, one task per change, via outbox (#8, #21, #22) | Eventual (#36) |
-| Comment / attachment belongs to a task in this project | Task → Comment, Attachment | **Read** the task (in this project, not deleted) | Immediate |
-| Comments / attachments of a deleted task are hidden | Task → Comment, Attachment | **Read** side filters by the task's deleted flag (#32); nothing is changed | Immediate |
+| Attachment belongs to a task in this project | Task → Attachment | **Read** the task (in this project, not deleted) | Immediate |
+| Attachments of a deleted task are hidden | Task → Attachment | **Read** side filters by the task's deleted flag (#32); nothing is changed | Immediate |
 | Import may continue (rights, not archived) | Project → Import | **Read** before each batch (#34) | Checked per batch |
 | An import batch creates many tasks | Import → Task | **Documented exception**: ~500 *new* tasks and the import's counters saved together (#19). New tasks have no other writers. | Immediate |
 | Email unique across all Users | User ↔ User | Database uniqueness on the normalised email (D3) | Immediate |
@@ -133,7 +132,6 @@ by the application before calling the aggregate; *policy* = a follow-up.
 | Soft delete | Task aggregate | UL §3.2 |
 | No overwrite of newer version | Every aggregate (version check on save) | UL §3.1 |
 | Change + activity entry together | Saving the aggregate (#17) | UL §3.8 |
-| Comment: only Author edits; Author/Owner/Admin delete | Comment aggregate | UL §3.7 |
 | Attachment: size, type; Uploader/Owner/Admin delete | Attachment aggregate | UL §3.7 |
 | Task belongs to the project (nested items) | Use case (read Task) | UL §3.7 |
 | Activity immutable | No change action exists; guarded in the database (D3) | UL §3.8 |
@@ -152,8 +150,8 @@ C4 level 1: who uses the system and what it talks to.
 ```mermaid
 flowchart LR
     U["Team member<br/>(Owner, Admin, Member role, Viewer)<br/>uses a web browser"]
-    S["Project Management Platform<br/>projects, tasks, members, comments,<br/>attachments, activity, CSV import"]
-    O["Operator<br/>runs it with Docker Compose,<br/>backups, failure labs"]
+    S["Project Management Platform<br/>projects, tasks, members,<br/>attachments, activity log, CSV import"]
+    O["Operator<br/>runs it with Docker Compose,<br/>backups"]
     U -- "HTTPS: pages and /api/v1" --> S
     O -- "docker compose, psql, backups" --> S
 ```
@@ -217,13 +215,12 @@ in the app that serves it.
 | Identity | `sessions` | Domain model (Session: rotation, reuse) | Transaction script | Ports & adapters | Pyramid + e2e for AC01 (old refresh fails) |
 | Project Management | `projects` | Domain model (Project + members) | **Domain model** (core) | Ports & adapters | Pyramid: many unit tests on member rules |
 | Project Management | `tasks` | Domain model (Task, status value object) | **Domain model** (core) | Ports & adapters | Pyramid: unit (transitions) + integration (AC03–AC05) |
-| Project Management | `comments` | Domain model (small) | Transaction script (supporting, CRUD) | Ports & adapters | Fewer unit, more integration |
 | Project Management | `attachments` | Domain model (small) + storage port | Transaction script | Ports & adapters | Integration + e2e (AC09) |
-| Project Management | `activity` | **Query side only** (no aggregate) | Transaction script / read model | Query port straight to tables | Integration |
+| Project Management | `activity` | **Write side only**: rows appended by the persistence layer (#17) | — | Part of the unit of work | Integration (AC05) |
 | Imports | `imports` | Domain model (Import as process manager) | Domain model is justified by the state machine; supporting type would suggest simpler | Ports & adapters | Unit (counters, status) + integration (resume, no duplicates, AC10–AC11) |
 | — | `platform` | Not a module of business: unit of work, outbox writer, domain event base, clock | — | Shared technical kernel | Integration |
 
-**For ADR 0008:** rows where "our pattern" ≠ "book's pick" (users, sessions, comments, attachments) are the
+**For ADR 0008:** rows where "our pattern" ≠ "book's pick" (users, sessions, attachments) are the
 "abstractions you could remove" answer at the defense.
 
 ---
@@ -269,7 +266,7 @@ glossary words. Rule of thumb from the FSD docs: *not everything needs to be a f
 page only when a second place needs it.
 
 **Routes** (`apps/web/app`, thin re-exports): `/login`, `/register`, `/projects`, `/projects/[projectId]` (tasks),
-`/projects/[projectId]/tasks/[taskId]`, `/projects/[projectId]/members`, `/projects/[projectId]/activity`,
+`/projects/[projectId]/tasks/[taskId]`, `/projects/[projectId]/members`,
 `/projects/[projectId]/import`, `/projects/[projectId]/settings`.
 
 | Layer | Slice | What it holds | Why here |
@@ -278,9 +275,8 @@ page only when a second place needs it.
 | `_pages` | `login` | Log in **and** register forms (P8) | FSD auth guide: one page slice for both; not reused elsewhere |
 | `_pages` | `projects` | My projects list, create project dialog | Only page that creates projects |
 | `_pages` | `project-tasks` | Board + list views, URL filters, server prefetch | The board is most of this page and isn't reused → **not** a widget |
-| `_pages` | `task-details` | Task fields, comments, attachments | Comments/attachments UI is only here → stays in the page |
+| `_pages` | `task-details` | Task fields, edit and delete | Only here → stays in the page |
 | `_pages` | `project-members` | Members list, add / change role / remove | Only page that manages members |
-| `_pages` | `project-activity` | Activity list | Only here |
 | `_pages` | `project-import` | File upload, progress polling, report | Only here |
 | `_pages` | `project-settings` | Project details form, archive | Only here |
 | `widgets` | `project-shell` | Project header, tabs, my role, archived banner, log-out button | Wraps **every** project page → reused |
@@ -291,7 +287,7 @@ page only when a second place needs it.
 | `entities` | `project` | Project types, queries | |
 | `entities` | `member` | Members query, role badge | Assignee picker, members page, shell |
 | `entities` | `user` | Current user query (`/me`) | |
-| `entities` | `comment`, `attachment`, `activity`, `import` | Types, queries, small display parts; `import` knows which statuses are final | One business concept each |
+| `entities` | `import` | Types, queries, small display parts; knows which statuses are final | One business concept |
 | `shared` | (segments only) | `api` (browser client, server client in `index.server.ts`, generated contracts), `ui` (shadcn), `lib`, `config`, `routes` | No business logic |
 
 ---

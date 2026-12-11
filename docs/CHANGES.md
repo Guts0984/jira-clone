@@ -24,4 +24,4 @@ and broke a few of its rules.
 | 14 | New ADRs 0008–0010; plans now cite book chapters in "Read first" | — |
 | 15 | Bounded contexts stay as the assignment says (Identity, Project Management, Imports — decision #18); the book's "start wide" option is noted for the D-stage review | ch. 3, 10 |
 
-Subparts: 46 → 48 (added D0 and W3; old W3–W5 became W4–W6).
+Subparts: added D0 and W3.

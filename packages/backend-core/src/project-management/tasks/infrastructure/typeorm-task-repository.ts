@@ -18,6 +18,7 @@ type TaskRow = {
   priority: Priority;
   assignee_id: string | null;
   due_date: string | null;
+  import_id: string | null;
   deleted_at: Date | null;
   version: number;
 };
@@ -30,8 +31,8 @@ export class TypeOrmTaskRepository extends TypeOrmRepository implements TaskRepo
   async add(task: Task): Promise<void> {
     await this.saveAggregate(task, async (manager) => {
       await manager.query(
-        `INSERT INTO tasks (id, project_id, title, description, status, priority, assignee_id, due_date, version)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        `INSERT INTO tasks (id, project_id, title, description, status, priority, assignee_id, due_date, import_id, version)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [
           task.id,
           task.projectId,
@@ -41,6 +42,7 @@ export class TypeOrmTaskRepository extends TypeOrmRepository implements TaskRepo
           task.priority,
           task.assigneeId,
           task.dueDate?.value ?? null,
+          task.importId,
           task.version,
         ],
       );
@@ -50,7 +52,7 @@ export class TypeOrmTaskRepository extends TypeOrmRepository implements TaskRepo
   async findById(projectId: string, taskId: string): Promise<Task | null> {
     const [row] = await this.manager().query<TaskRow[]>(
       `SELECT id, project_id, title, description, status, priority, assignee_id,
-              to_char(due_date, 'YYYY-MM-DD') AS due_date, deleted_at, version
+              to_char(due_date, 'YYYY-MM-DD') AS due_date, import_id, deleted_at, version
        FROM tasks WHERE project_id = $1 AND id = $2 AND deleted_at IS NULL`,
       [projectId, taskId],
     );
@@ -67,6 +69,7 @@ export class TypeOrmTaskRepository extends TypeOrmRepository implements TaskRepo
         priority: row.priority,
         assigneeId: row.assignee_id,
         dueDate: row.due_date === null ? null : DueDate.from(row.due_date),
+        importId: row.import_id,
         deletedAt: row.deleted_at,
       },
       row.version,

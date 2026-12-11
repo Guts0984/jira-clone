@@ -27,4 +27,4 @@ projections (CQRS). The assignment doesn't require it, and the audit we need is 
 - + Can't be forgotten: no event → no change to save; the *why* is the event name.
 - + Atomic with the change (AC05).
 - − Events must carry everything activity needs (actor, project, entity, details) and never secrets.
-- − 10 000-row imports create 10 000 entries; the activity view groups them by import.
+- − 10 000-row imports create 10 000 entries, each tagged with the import (#30).

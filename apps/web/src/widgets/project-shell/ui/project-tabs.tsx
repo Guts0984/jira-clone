@@ -1,16 +1,23 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { LayoutDashboard, Users } from 'lucide-react';
+import { FileUp, LayoutDashboard, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { routes } from '@/config/routes';
+import { projectQueryOptions } from '@/entities/project/api/project-queries';
+import { canImport } from '@/entities/project/model/project';
 
 export function ProjectTabs({ projectId }: { projectId: string }) {
   const pathname = usePathname();
+  const { data: project } = useQuery(projectQueryOptions(projectId));
   const tabs = [
     { href: routes.project(projectId), label: 'Overview', icon: LayoutDashboard },
     { href: routes.projectMembers(projectId), label: 'Members', icon: Users },
+    ...(project && canImport(project)
+      ? [{ href: routes.projectImport(projectId), label: 'Import', icon: FileUp }]
+      : []),
   ];
 
   return (

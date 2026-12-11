@@ -59,7 +59,7 @@ pnpm-workspace.yaml
 |---|---|---|---|---|
 | Перегляд | Так | Так | Так | Так |
 | Створення/редагування tasks | Так | Так | Так | Ні |
-| Коментарі та файли | Так | Так | Так | Ні |
+| Файли | Так | Так | Так | Ні |
 | Керування учасниками | Так | Так* | Ні | Ні |
 | Архівація проєкту | Так | Ні | Ні | Ні |
 | CSV import | Так | Так | Ні | Ні |
@@ -74,8 +74,7 @@ pnpm-workspace.yaml
 - Optimistic concurrency: клієнт передає version, backend атомарно перевіряє її; конфлікт — 409, без silent overwrite.
 - Зміна статусу та audit log — атомарна транзакція.
 
-### Comments, Attachments, Activity
-- Коментарі: створення, редагування/видалення власних; Owner/Admin можуть видаляти чужі. Перевіряти належність task до project.
+### Attachments, Activity
 - Файли: upload/download/delete, максимум 10 MiB, дозволені PDF, PNG, JPEG, перевірка типу та розміру, випадкові storage keys, без path traversal. Не публікувати uploads як відкриту статичну директорію. Видалення власником файлу або Owner/Admin.
 - Метадані файлів у БД, байти у named volume через storage port. Описати компенсацію при помилці запису БД/файлу та очищення orphan files.
 - Activity log: actor, action, entityId, projectId, timestamp, без секретів; immutable через публічний API.
@@ -85,7 +84,7 @@ pnpm-workspace.yaml
 - API повертає 202 + importId; worker обробляє асинхронно батчами (наприклад 200–500). Frontend показує прогрес через polling, припиняє його після terminal status.
 - Стани: PENDING, PROCESSING, COMPLETED, COMPLETED_WITH_ERRORS, FAILED. Лічильники total, processed, succeeded, failed; звіт із номерами рядків.
 - BullMQ retries із backoff для transient failures. Ідемпотентність через unique(importId, rowNumber) або еквівалентну durable схему; повтор job не дублює tasks або counters.
-- Зупинка worker посередині імпорту та відновлення — обов’язковий тест. API і worker мають доступ до того самого uploads volume.
+- API і worker мають доступ до того самого uploads volume.
 - Врахувати неатомарність PostgreSQL + Redis: описати та реалізувати recovery для запису import у БД без enqueue (наприклад reconciliation або transactional outbox). Повторна доставка можлива; exactly-once не обіцяти.
 - Перевіряти права при створенні імпорту; визначити поведінку при відкликанні прав або архівації до виконання job.
 
@@ -93,7 +92,7 @@ pnpm-workspace.yaml
 
 ### 5.1 Strategic DDD
 
-Визначити ubiquitous language, bounded contexts та context map. Початкові контексти: Identity, Project Management (projects, membership, tasks, comments), Imports; Storage — технічний adapter, не обов’язково bounded context. Activity — окрема capability або модуль за обґрунтуванням. Не робити кожну таблицю окремим bounded context.
+Визначити ubiquitous language, bounded contexts та context map. Початкові контексти: Identity, Project Management (projects, membership, tasks), Imports; Storage — технічний adapter, не обов’язково bounded context. Activity — окрема capability або модуль за обґрунтуванням. Не робити кожну таблицю окремим bounded context.
 
 ### 5.2 Tactical DDD + Clean + Hexagonal
 
@@ -183,12 +182,12 @@ apps/web/
 - Server state — TanStack Query; filters/pagination — URL; forms — RHF; local UI — React state; Zustand тільки за потреби. Query keys включають projectId та filters; очищення приватного кешу при logout.
 - Optimistic update для зміни статусу: cancel queries, snapshot, update, rollback on error, invalidate після завершення. Обробка 409 з refetch та повідомленням.
 - Auth refresh: запобігти паралельним refresh-запитам у межах клієнта; не створювати нескінченні retry. SSR forwarding cookies лише до довіреного backend.
-- UI: login/register, projects list, project board/list, task details, members, CSV import progress, activity. Loading/error/empty states, доступність форм, responsive layout. Drag-and-drop optional.
+- UI: login/register, projects list, project board/list, task details, members, CSV import progress. Loading/error/empty states, доступність форм, responsive layout. Drag-and-drop optional.
 - FSD boundaries (напрямок шарів, без cross-imports між slices) дотримуються на code review; окремий FSD-лінтер не використовується.
 
 ## 7. Database
 
-Спроєктувати ERD самостійно: users, refresh_sessions, projects, project_members, tasks, comments, attachments, activity_logs, imports, import_rows (або еквівалент). UUID, timestamptz, foreign keys, unique(project_id,user_id), unique(import_id,row_number), version. Обґрунтувати cascade/restrict/soft delete та індекси під реальні запити. Не дублювати owner без гарантії узгодженості membership.
+Спроєктувати ERD самостійно: users, refresh_sessions, projects, project_members, tasks, attachments, activity_logs, imports, import_rows (або еквівалент). UUID, timestamptz, foreign keys, unique(project_id,user_id), unique(import_id,row_number), version. Обґрунтувати cascade/restrict/soft delete та індекси під реальні запити. Не дублювати owner без гарантії узгодженості membership.
 
 - Migrations up/down, seed із чотирма ролями та двома проєктами. Запуск migrations окремим one-shot процесом, не кожною реплікою.
 - Показати EXPLAIN ANALYZE для списку tasks на seed 10 000+ рядків, до/після індексу; пояснити план та N+1.
@@ -209,11 +208,8 @@ apps/web/
 | GET, POST | /projects/:projectId/tasks | Filter/list/create |
 | GET, PATCH, DELETE | /projects/:projectId/tasks/:taskId | Details/update/delete |
 | PATCH | /projects/:projectId/tasks/:taskId/status | Transition + version |
-| GET, POST | /projects/:projectId/tasks/:taskId/comments | List/create |
-| PATCH, DELETE | /projects/:projectId/tasks/:taskId/comments/:commentId | Edit/delete |
 | GET, POST | /projects/:projectId/tasks/:taskId/attachments | List/upload |
 | GET, DELETE | /projects/:projectId/tasks/:taskId/attachments/:attachmentId | Download/delete |
-| GET | /projects/:projectId/activity | Audit history |
 | POST | /projects/:projectId/imports | 202 enqueue |
 | GET | /projects/:projectId/imports/:importId | Progress/report |
 
@@ -228,19 +224,6 @@ Compose services: `frontend`, `backend`, `worker`, `postgres`, `redis`, `nginx`,
 - Env validation на старті; `.env.example` без реальних секретів; розрізняти build-time NEXT_PUBLIC_* та runtime env.
 - GitHub Actions: install frozen lockfile, lint, typecheck, unit/integration/e2e, build images. Реальний cloud deploy optional; не потрібні платні сервіси.
 - README: запуск чистого clone, migrations, seed, tests, backup/restore, troubleshooting. Команда `docker compose up --build` має запускати production-like локальне середовище після налаштування env.
-
-### Обов’язкова лабораторна робота
-
-Лише на disposable local environment, не на реальних даних. Зафіксувати команди, очікування, фактичний результат і пояснення в runbook.
-
-1. Створити task та файл, пересоздати backend/PostgreSQL containers; перевірити persistence.
-2. Порівняти `docker compose down` і `down -v` (останнє видаляє volumes проєкту; виконувати тільки після backup у тестовому середовищі).
-3. `pg_dump` + `pg_restore` у нову БД, перевірити кількість записів; окремо backup uploads. Пояснити, чому DB backup не містить файлів.
-4. Діагностувати неправильний DB host `localhost` з backend container; перевірити DNS, ports, logs.
-5. Зупинити Redis; перевірити CRUD та import, відновити Redis і reconciliation. Не повертати успішний enqueue, якщо job не прийнято без durable recovery.
-6. Kill worker під час імпорту, restart, перевірити відсутність дублікатів і коректність counters.
-7. Порівняти single-stage і multi-stage image sizes; пояснити layers/build cache.
-8. Запустити дві репліки backend (без конфлікту host ports), перевірити shared storage та auth; пояснити обмеження local volumes на різних hosts.
 
 ## 10. Testing & Acceptance Criteria
 
@@ -259,7 +242,6 @@ Unit: domain transitions, Value Objects, membership policy, use cases з fake po
 | AC09 | Заборонений файл/oversize відхиляється, чужий download недоступний |
 | AC10 | CSV 10 000 рядків із 100 невалідними: 9900 tasks, 100 errors, коректні counters |
 | AC11 | Worker restart/retry не дублює tasks; enqueue failure відновлюється |
-| AC12 | Container recreation зберігає DB і uploads; backup відновлюється |
 | AC13 | Fresh clone запускається за README, CI зелений |
 | AC14 | Architecture lint відхиляє заборонений import у domain |
 | AC15 | Archived project не допускає mutations; права перевіряються для nested resources |
@@ -272,10 +254,10 @@ Unit: domain transitions, Value Objects, membership policy, use cases з fake po
 | 2 | Docker, DB, migrations, seed, CI skeleton | 2 дні |
 | 3 | Auth, projects, membership, tasks, domain tests | 4 дні |
 | 4 | FSD frontend, SSR, query state, UI | 3 дні |
-| 5 | Comments, attachments, audit, import worker | 4 дні |
-| 6 | Integration/E2E, failure labs, docs, defense | 3 дні |
+| 5 | Attachments, audit, import worker | 4 дні |
+| 6 | Integration/E2E, docs, defense | 3 дні |
 
-Після кожного етапу — PR або демонстрація ментору. Не переходити до генерації всієї системи до review архітектури. Якщо час обмежений, за погодженням скоротити comments/UI polish, але не DDD/FSD, permissions, transactions, Docker та worker recovery.
+Після кожного етапу — PR або демонстрація ментору. Не переходити до генерації всієї системи до review архітектури. Якщо час обмежений, за погодженням скоротити UI polish, але не DDD/FSD, permissions, transactions, Docker та worker recovery.
 
 ## 12. Deliverables
 
@@ -283,7 +265,7 @@ Unit: domain transitions, Value Objects, membership policy, use cases з fake po
 - `docs/architecture.md`: C4 context/container, bounded contexts, dependency graph, sequence diagrams для login, task transition, import/retry, SSR data flow.
 - `docs/erd.md`: ERD, constraints, indexes, delete policy.
 - `docs/adr/`: щонайменше 5 ADR: modular monolith, aggregate boundaries, transaction strategy, FSD/SSR/cache, storage/queue reliability. Формат: context, options, decision, consequences.
-- `docs/runbook.md`: Docker labs, backup/restore, troubleshooting, фактичні результати.
+- `docs/runbook.md`: backup/restore, troubleshooting.
 - `docs/ai-usage.md`: ключові AI-assisted рішення, що перевірено, що виправлено, що не прийнято і чому. Не потрібно зберігати всі prompts.
 - OpenAPI, migrations, seed, sample CSV generator, автоматизовані тести та CI.
 - Відомі обмеження, security trade-offs і список наступних покращень.

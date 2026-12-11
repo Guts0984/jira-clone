@@ -17,7 +17,7 @@ Sources (read 2026-12-09):
 - Docs' Postgres example: `pg_isready` healthcheck (interval 10s, retries 5, start_period 30s, timeout 10s).
 - Readiness at start ≠ availability later → apps must reconnect at runtime.
 
-## Volumes & lab facts to verify in the lab, not assume
+## Volume facts to verify, not assume
 - Named volumes survive `docker compose down`; `docker compose down -v` removes the project's named volumes.
 - A `pg_dump` contains database rows only; uploaded file bytes live in `uploads_data` → back it up separately
   (e.g. `docker run --rm -v <project>_uploads_data:/data -v $PWD:/backup alpine tar czf /backup/uploads.tgz -C /data .`).

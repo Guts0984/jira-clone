@@ -22,3 +22,4 @@ export { ListTasks, type ListTasksQuery } from './use-cases/list-tasks.js';
 export type { TaskDeps, TaskRef } from './use-cases/task-use-case.js';
 export { authorize } from './use-cases/authorize.js';
 export { TaskNotFound } from '../domain/errors.js';
+export { addImportedTask, type ImportedTask, readImportedTask } from './imported-task.js';

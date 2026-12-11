@@ -76,7 +76,7 @@ Format:
 - Produced by AI: `compose.yaml`, `compose.dev.yaml`, minimal Nginx config, Dockerfile `deps`/`dev` stages, zod env validation in api/worker/web, `migrate` stub, worker heartbeat, README/CLAUDE.md/decision #74; removed non-critical comments from I1–I3 files on the author's request.
 - Verified how: re-read Compose startup order, merge, networking and volumes docs, postgres/redis Docker Hub pages and BullMQ "going to production" live; ran the stack (all healthy, only Nginx published, Redis settings read back, network isolation, uploads permissions, fail-fast with bad env, graceful stop) and the dev stack (source edits reloaded through Nginx in ~4 s).
 - Corrected: Next.js keeps serving when `register()` throws → explicit `process.exit(1)`; bracket `process.env['NEXT_RUNTIME']` defeated the build-time replacement → dot form; `nest start --watch` couldn't stop the old process without `ps` in the slim image → `procps` in the dev stage; a test used `expect.objectContaining` (an `any`) → rewritten.
-- Rejected and why: Compose Watch (bind mounts work and are simpler to explain); `internal: true` network now (complicates dev ports; Q2); tsx for dev (no decorator metadata). The author also discarded uncommitted work another session had made for the same scope, before this subpart started.
+- Rejected and why: Compose Watch (bind mounts work and are simpler to explain); `internal: true` network now (complicates dev ports); tsx for dev (no decorator metadata). The author also discarded uncommitted work another session had made for the same scope, before this subpart started.
 
 ## I4 — Nginx edge + per-IP auth rate limit
 - Produced by AI: Nginx template and snippets (rate limit, JSON 429/413, security headers, request id, `resolve` upstreams, dev websocket snippet), Compose env for Nginx, backend `trust proxy` + request-id middleware, `scripts/check-rate-limit.sh`, runbook lab 9 stub.
@@ -243,3 +243,30 @@ Format:
   stack through Nginx with curl (PDF 201, renamed .exe 400, 11 MB 413, download headers).
 - Corrected: env unit test expected the old defaults (added `UPLOADS_DIR`).
 - Rejected: `file-type` library (3 signatures by hand are enough), streaming uploads (10 MiB fits in memory), list pagination.
+
+## B14
+- AI produced: Imports context (`imports/csv-import`): `Import` process manager aggregate, file rules, `RequestImport`,
+  `GetImportProgress`, csv-parse reader, SQL adapters, migration, controller (202 + Location), 3 integration tests.
+- Verified: lint, typecheck, unit + arch tests, backend-core and api integration tests (no Redis in the test → still 202 with
+  an outbox row).
+- Corrected: raw BOM character in a regex (lint) → `﻿`; `PageQueryDto` moved to `http/` (cross-context lint);
+  dev containers rebuilt for the new dependency; module renamed `imports/imports` → `imports/csv-import` (user).
+- Rejected: streaming CSV parse (10 MiB fits in memory), a stored `processed` column (it is succeeded + failed).
+
+## W4
+- AI produced: `ProcessImport` (batches of 500, one transaction each, rights re-check, claim rows with `ON CONFLICT DO
+  NOTHING`, exact counters, cursor), PM `readImportedTask`/`addImportedTask`, `Task.importId`, worker imports consumer
+  with retries-exhausted → FAILED, `pnpm gen:csv`, AC10 integration test.
+- Verified: lint, typecheck, unit + arch tests, integration tests (AC10 incl. a second run that changes nothing), a 10k
+  import through Nginx on the dev stack.
+- Corrected: `import_rows.task_id` FK made deferrable (row claimed before its task in the same transaction); worker env
+  test; lint on `any` from streams/BullMQ.
+- Rejected: streaming parse per batch (file ≤ 10 MiB, read once), a separate `import_row_id` on tasks (`import_rows.task_id` is enough).
+
+## F10
+- AI produced: import page (form feature, progress card with polling, counters, paged report), `entities/import`,
+  Import tab for Owner/Admin, Owner Playwright session, `import.e2e.ts`.
+- Verified: lint, typecheck, unit tests, `next build`, Playwright 9/9 (new test checks counters, report rows and that no
+  poll happens after the final status), screenshots at 1280 and 375 px during and after a 10k import.
+- Corrected: shadcn Progress import style (lint), number formatting in the progress line.
+- Rejected: loading the whole report into the browser (up to 10 000 rows).

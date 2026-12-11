@@ -45,9 +45,7 @@ Source: event storming (`docs/event-storming.md`), assignment §4, book ch. 2–
 | **Assign / Unassign** | Set / clear the assignee. | delegate, take |
 | **Due date** | The day a task should be done. | deadline, ETA |
 | **Version** | Which edition of a task (or project) someone was looking at when they changed it. If someone saved a newer edition first, the change is rejected instead of overwriting. | revision, timestamp |
-| **Delete** (task, comment, attachment) | Remove from view for everyone. Different from **Archive**, which only applies to projects. | trash, remove |
-| **Comment** | A text written on a task, 1–2000 characters (#54). | note, reply, message |
-| **Author** | The member who wrote a comment. Only they edit it. | owner (of a comment), creator |
+| **Delete** (task, attachment) | Remove from view for everyone. Different from **Archive**, which only applies to projects. | trash, remove |
 | **Attachment** | A file (PDF, PNG or JPEG, up to 10 MiB) added to a task. | file, upload, document (as a term) |
 | **Uploader** | The member who added an attachment. | owner (of a file) |
 | **Activity** | The list of everything that happened in a project, in order. Never edited. | audit log, history, log, timeline |
@@ -122,7 +120,7 @@ These become test names later ("Given a task In Review, when a member moves it t
 | a project | a member creates a task without a priority | priority Medium (#42) |
 | a project | a member sets a due date in the past | accepted: the task is simply overdue (#43) |
 | a task | a member deletes it | hidden from all lists and details; its activity stays |
-| a deleted task | anyone opens it, its comments or its attachments | not found (#32) |
+| a deleted task | anyone opens it, or its attachments | not found (#32) |
 
 ### 3.3 Assignee
 
@@ -140,9 +138,9 @@ These become test names later ("Given a task In Review, when a member moves it t
 
 | Given | When | Then |
 |---|---|---|
-| any member, any role | they view the project, tasks, members, comments, attachments, activity | allowed |
-| a Viewer | they create, edit, move or delete a task, comment or attach | rejected: role not allowed |
-| a member with the Member role | they create, edit, move or delete a task (#27), comment or attach | allowed |
+| any member, any role | they view the project, tasks, members, attachments | allowed |
+| a Viewer | they create, edit, move or delete a task, or attach | rejected: role not allowed |
+| a member with the Member role | they create, edit, move or delete a task (#27), or attach | allowed |
 | a member with the Member role | they add, remove or change the role of anyone | rejected: role not allowed |
 | an Admin | they request an import | allowed |
 | a member with the Member role or a Viewer | they request an import | rejected: role not allowed |
@@ -173,22 +171,16 @@ These become test names later ("Given a task In Review, when a member moves it t
 | Given | When | Then |
 |---|---|---|
 | an active project | the Owner archives it | archived; everyone can still read everything |
-| an archived project | anyone changes a task, comment, attachment, member or the project details | rejected: project archived |
+| an archived project | anyone changes a task, attachment, member or the project details | rejected: project archived |
 | an archived project | anyone requests an import | rejected: project archived |
 | an archived project | anyone tries to unarchive it | not possible (#23) |
 | an import is running | the project gets archived | before the next batch the import becomes Failed; tasks already imported stay (#34) |
 
-### 3.7 Comments and attachments
+### 3.7 Attachments
 
 | Given | When | Then |
 |---|---|---|
-| a task | a member (not Viewer) writes a comment | comment added; they are its Author |
-| a task | a member writes an empty or blank comment, or one over 2000 characters | rejected: invalid comment (#54) |
-| a comment | its Author edits it | comment edited |
-| a comment | anyone else edits it | rejected: only the Author edits |
-| a comment | the Owner or an Admin deletes it | comment deleted |
-| someone else's comment | a member with the Member role deletes it | rejected |
-| a task in project A | someone comments on it or attaches to it through project B | rejected: task not found |
+| a task in project A | someone attaches to it through project B | rejected: task not found |
 | a task | a member attaches a PDF, PNG or JPEG of up to 10 MiB | attachment added; they are its Uploader |
 | a task | a member attaches a file over 10 MiB | rejected: file too large |
 | a task | a member attaches a file whose content isn't PDF/PNG/JPEG (whatever its name says) | rejected: file type not allowed |

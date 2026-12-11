@@ -27,7 +27,7 @@ connection pooling. Book: the application layer is a transaction script around o
   public ones to `outbox_messages`). If that insert fails, the status change rolls back (AC05).
 - **Login (#67):** one transaction for "create Session + reset attempts" (ADR 0002 exception).
 - **Pooling:** one pg pool per process, size from env; the pool size × replicas must stay below PostgreSQL's
-  `max_connections` (checked in Q3 labs).
+  `max_connections`.
 
 ## Consequences
 - + One rule for every write: open UoW → check access → load → command → save with version.

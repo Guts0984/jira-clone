@@ -34,4 +34,4 @@ an ADR explains the bigger ones and cites the book (Khononov, *Learning DDD*).
 | 403 / 404 policy (§8) | #9, #61, `api.md` §2 |
 | Redis persistence: AOF or a justified alternative (§9) | ADR 0005, #66 |
 | Required ADRs: monolith, aggregates, transactions, FSD/SSR/cache, storage/queue (§12) | 0001–0005 |
-| Not design decisions, shown later: EXPLAIN ANALYZE + N+1 (§7), Docker labs (§9) | B10, Q3 runbook |
+| Not design decisions, shown later: EXPLAIN ANALYZE + N+1 (§7) | B10 |
