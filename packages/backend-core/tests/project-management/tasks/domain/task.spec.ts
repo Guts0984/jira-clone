@@ -142,7 +142,7 @@ describe('Task commands', () => {
 
   it('an assignee must be a member of the project', async () => {
     const eligibility = new AssigneeEligibility({
-      isMember: async (_p, userId) => userId === 'bob',
+      isMember: (_p, userId) => Promise.resolve(userId === 'bob'),
     });
     await expect(eligibility.assertEligible('p1', 'bob')).resolves.toBeUndefined();
     await expect(eligibility.assertEligible('p1', 'carol')).rejects.toThrow(AssigneeNotMember);

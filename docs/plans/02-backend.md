@@ -130,7 +130,7 @@ OWASP Password Storage, Authentication cheat sheets.
 
 ## B-D · Tasks (stage 3)
 
-### B7 — Task aggregate `[ ]`
+### B7 — Task aggregate `[x]`
 **Depends on:** B5
 **Read first:** book ch. 6 (value objects with behaviour, aggregate commands, domain events).
 **Scope:**

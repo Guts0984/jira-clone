@@ -55,7 +55,7 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 23. [x] F7 Members management
 
 *Slice: Tasks*
-24. [ ] B7 Task aggregate
+24. [x] B7 Task aggregate
 25. [ ] B8 Tasks persistence + use cases (ChangeTaskStatus)
 26. [ ] W1 Worker bootstrap & lifecycle
 27. [ ] W2 Outbox relay (generic)

@@ -160,3 +160,8 @@ Format:
   members e2e test.
 - Verified: lint, typecheck, unit tests, build, 3 Playwright tests, screenshots as Owner/Admin/Viewer.
 - Corrected: e2e locator `Role` matched the row selects too (scoped to the dialog).
+
+## B7 — Task aggregate
+- Produced by AI: Task aggregate, status table, title/description/due-date VOs, errors, events, AssigneeEligibility, tests.
+- Verified: 16-pair transition table test, VO limit tests, lint (incl. depcruise), typecheck.
+- Corrected: lint `require-await` in a test fake.
