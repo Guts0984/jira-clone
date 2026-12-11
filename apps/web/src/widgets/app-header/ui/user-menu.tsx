@@ -1,10 +1,9 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { getQueryClient } from '@/api/query-client';
 import { routes } from '@/config/routes';
 import { logOut } from '@/entities/user/api/auth-api';
 import { meQueryOptions } from '@/entities/user/api/me-query';
@@ -23,12 +22,13 @@ import { Skeleton } from '@/ui/skeleton';
 export function UserMenu() {
   const { data: user } = useQuery(meQueryOptions());
   const [loggingOut, setLoggingOut] = useState(false);
+  const queryClient = useQueryClient();
 
   async function handleLogOut() {
     setLoggingOut(true);
     try {
       await logOut();
-      getQueryClient().clear();
+      queryClient.clear();
       window.location.assign(routes.login);
     } catch {
       setLoggingOut(false);

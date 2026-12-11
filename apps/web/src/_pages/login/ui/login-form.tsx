@@ -1,7 +1,7 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { getQueryClient } from '@/api/query-client';
 import { routes } from '@/config/routes';
 import { logIn } from '@/entities/user/api/auth-api';
 import { meQueryKey } from '@/entities/user/api/me-query';
@@ -14,10 +14,11 @@ import { DemoAccounts } from './demo-accounts';
 
 export function LoginForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   async function submit(values: LoginValues) {
     const user = await logIn(values);
-    getQueryClient().setQueryData(meQueryKey, user);
+    queryClient.setQueryData(meQueryKey, user);
     router.replace(routes.home);
   }
 

@@ -232,3 +232,5 @@ Format:
 - Review round 1: copied constants in DTOs and SQL replaced by domain exports; OpenAPI unchanged, all tests green.
 - Review round 2: `AppForm` / `FormDialog` / `EmailField` / `PasswordField`; 7 forms moved; AC07 filter test race fixed.
 - Review round 3: write calls moved to `entities/*/api/*-api.ts` functions; 13 call sites use them.
+- Review round 4: `API_PATHS` constant file; typo still caught by typecheck (tested).
+- Review round 5: components reach the query client only via `useQueryClient()` (3 files).

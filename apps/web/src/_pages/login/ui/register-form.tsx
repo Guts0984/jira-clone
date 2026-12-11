@@ -1,8 +1,8 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { getQueryClient } from '@/api/query-client';
 import { routes } from '@/config/routes';
 import { register } from '@/entities/user/api/auth-api';
 import { meQueryKey } from '@/entities/user/api/me-query';
@@ -15,10 +15,11 @@ import { type RegisterValues, registerSchema } from '../model/auth-schemas';
 
 export function RegisterForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   async function submit(values: RegisterValues) {
     const user = await register(values);
-    getQueryClient().setQueryData(meQueryKey, user);
+    queryClient.setQueryData(meQueryKey, user);
     toast.success(`Welcome, ${user.displayName}!`);
     router.replace(routes.home);
   }
