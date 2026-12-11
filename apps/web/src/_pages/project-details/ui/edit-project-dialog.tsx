@@ -3,8 +3,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { toast } from 'sonner';
-import { ApiError, unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
+import { ApiError } from '@/api/api-error';
+import { updateProject } from '@/entities/project/api/project-api';
 import { projectKeys } from '@/entities/project/api/project-queries';
 import type { Project } from '@/entities/project/model/project';
 import { type ProjectValues, projectSchema } from '@/_pages/projects/model/project-schema';
@@ -16,12 +16,7 @@ export function EditProjectDialog({ project }: { project: Project }) {
   const queryClient = useQueryClient();
 
   async function save(values: ProjectValues) {
-    const updated = unwrap(
-      await apiClient.PATCH('/api/v1/projects/{projectId}', {
-        params: { path: { projectId: project.id } },
-        body: { version: project.version, ...values },
-      }),
-    );
+    const updated = await updateProject(project.id, { version: project.version, ...values });
     queryClient.setQueryData(projectKeys.detail(project.id), updated);
     await queryClient.invalidateQueries({ queryKey: projectKeys.all });
     toast.success('Project details saved.');

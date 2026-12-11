@@ -2,8 +2,8 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiError, unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
+import { ApiError } from '@/api/api-error';
+import { changeTaskStatus } from '@/entities/task/api/task-api';
 import { taskKeys } from '@/entities/task/api/task-queries';
 import {
   STATUS_LABELS,
@@ -47,13 +47,8 @@ function errorMessage(error: Error, change: Change): string {
 
 export function useChangeTaskStatus(projectId: string) {
   return useMutation({
-    mutationFn: async ({ task, status }: Change) =>
-      unwrap(
-        await apiClient.PATCH('/api/v1/projects/{projectId}/tasks/{taskId}/status', {
-          params: { path: { projectId, taskId: task.id } },
-          body: { status, version: task.version },
-        }),
-      ),
+    mutationFn: ({ task, status }: Change) =>
+      changeTaskStatus(projectId, task.id, { status, version: task.version }),
     onMutate: async (change, { client }) => {
       await client.cancelQueries({ queryKey: taskKeys.all(projectId) });
       const snapshot = client.getQueriesData({ queryKey: taskKeys.all(projectId) });

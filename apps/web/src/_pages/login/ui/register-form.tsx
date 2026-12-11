@@ -2,10 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
 import { getQueryClient } from '@/api/query-client';
 import { routes } from '@/config/routes';
+import { register } from '@/entities/user/api/auth-api';
 import { meQueryKey } from '@/entities/user/api/me-query';
 import { AppForm } from '@/ui/app-form';
 import { EmailField } from '@/ui/email-field';
@@ -17,8 +16,8 @@ import { type RegisterValues, registerSchema } from '../model/auth-schemas';
 export function RegisterForm() {
   const router = useRouter();
 
-  async function register(values: RegisterValues) {
-    const user = unwrap(await apiClient.POST('/api/v1/auth/register', { body: values }));
+  async function submit(values: RegisterValues) {
+    const user = await register(values);
     getQueryClient().setQueryData(meQueryKey, user);
     toast.success(`Welcome, ${user.displayName}!`);
     router.replace(routes.home);
@@ -28,7 +27,7 @@ export function RegisterForm() {
     <AppForm
       schema={registerSchema}
       defaultValues={{ displayName: '', email: '', password: '' }}
-      onSubmit={register}
+      onSubmit={submit}
       errors={{ messages: AUTH_MESSAGES, fieldCodes: { EMAIL_TAKEN: 'email' } }}
       submitLabel="Create account"
     >

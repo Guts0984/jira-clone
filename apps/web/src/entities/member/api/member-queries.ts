@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@/api/api-error';
+import { API_PATHS } from '@/api/api-paths';
 import { apiClient } from '@/api/browser-client';
 
 export const memberKeys = {
@@ -11,7 +12,7 @@ export function membersQueryOptions(projectId: string) {
     queryKey: memberKeys.list(projectId),
     queryFn: async () =>
       unwrap(
-        await apiClient.GET('/api/v1/projects/{projectId}/members', {
+        await apiClient.GET(API_PATHS.members, {
           params: { path: { projectId }, query: { limit: 100 } },
         }),
       ),

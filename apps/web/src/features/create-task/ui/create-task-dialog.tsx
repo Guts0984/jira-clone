@@ -3,9 +3,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
 import { membersQueryOptions } from '@/entities/member/api/member-queries';
+import { createTask } from '@/entities/task/api/task-api';
 import { taskKeys } from '@/entities/task/api/task-queries';
 import {
   EMPTY_TASK,
@@ -22,12 +21,7 @@ export function CreateTaskDialog({ projectId }: { projectId: string }) {
   const { data: members } = useQuery(membersQueryOptions(projectId));
 
   async function create(values: TaskValues) {
-    const task = unwrap(
-      await apiClient.POST('/api/v1/projects/{projectId}/tasks', {
-        params: { path: { projectId } },
-        body: toCreateBody(values),
-      }),
-    );
+    const task = await createTask(projectId, toCreateBody(values));
     await queryClient.invalidateQueries({ queryKey: taskKeys.all(projectId) });
     toast.success(`Task “${task.title}” created.`);
   }

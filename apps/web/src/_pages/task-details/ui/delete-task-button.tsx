@@ -5,9 +5,9 @@ import { Loader2, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { ApiError, unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
+import { ApiError } from '@/api/api-error';
 import { routes } from '@/config/routes';
+import { deleteTask } from '@/entities/task/api/task-api';
 import { taskKeys } from '@/entities/task/api/task-queries';
 import type { Task } from '@/entities/task/model/task';
 import {
@@ -31,11 +31,7 @@ export function DeleteTaskButton({ projectId, task }: { projectId: string; task:
   async function remove() {
     setPending(true);
     try {
-      unwrap(
-        await apiClient.DELETE('/api/v1/projects/{projectId}/tasks/{taskId}', {
-          params: { path: { projectId, taskId: task.id }, query: { version: task.version } },
-        }),
-      );
+      await deleteTask(projectId, task.id, task.version);
       toast.success(`Task “${task.title}” deleted.`);
       router.push(routes.project(projectId));
       queryClient.removeQueries({ queryKey: taskKeys.detail(projectId, task.id) });

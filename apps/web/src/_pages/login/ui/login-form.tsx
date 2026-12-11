@@ -1,10 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
 import { getQueryClient } from '@/api/query-client';
 import { routes } from '@/config/routes';
+import { logIn } from '@/entities/user/api/auth-api';
 import { meQueryKey } from '@/entities/user/api/me-query';
 import { AppForm } from '@/ui/app-form';
 import { EmailField } from '@/ui/email-field';
@@ -16,8 +15,8 @@ import { DemoAccounts } from './demo-accounts';
 export function LoginForm() {
   const router = useRouter();
 
-  async function logIn(values: LoginValues) {
-    const user = unwrap(await apiClient.POST('/api/v1/auth/login', { body: values }));
+  async function submit(values: LoginValues) {
+    const user = await logIn(values);
     getQueryClient().setQueryData(meQueryKey, user);
     router.replace(routes.home);
   }
@@ -27,7 +26,7 @@ export function LoginForm() {
       <AppForm
         schema={loginSchema}
         defaultValues={{ email: '', password: '' }}
-        onSubmit={logIn}
+        onSubmit={submit}
         errors={{ messages: AUTH_MESSAGES }}
         submitLabel="Log in"
         footer={(form) => (

@@ -4,9 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { apiClient } from '@/api/browser-client';
 import { getQueryClient } from '@/api/query-client';
 import { routes } from '@/config/routes';
+import { logOut } from '@/entities/user/api/auth-api';
 import { meQueryOptions } from '@/entities/user/api/me-query';
 import { UserAvatar } from '@/entities/user/ui/user-avatar';
 import { Button } from '@/ui/button';
@@ -24,13 +24,10 @@ export function UserMenu() {
   const { data: user } = useQuery(meQueryOptions());
   const [loggingOut, setLoggingOut] = useState(false);
 
-  async function logOut() {
+  async function handleLogOut() {
     setLoggingOut(true);
     try {
-      const { response } = await apiClient.POST('/api/v1/auth/logout');
-      if (!response.ok) {
-        throw new Error(String(response.status));
-      }
+      await logOut();
       getQueryClient().clear();
       window.location.assign(routes.login);
     } catch {
@@ -59,7 +56,7 @@ export function UserMenu() {
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={loggingOut} onSelect={() => void logOut()}>
+        <DropdownMenuItem disabled={loggingOut} onSelect={() => void handleLogOut()}>
           <LogOut aria-hidden />
           Log out
         </DropdownMenuItem>

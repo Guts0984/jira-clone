@@ -1,9 +1,10 @@
-const REFRESH_PATH = '/api/v1/auth/refresh';
-const NO_RETRY_PATHS = [
-  REFRESH_PATH,
-  '/api/v1/auth/login',
-  '/api/v1/auth/register',
-  '/api/v1/auth/logout',
+import { API_PATHS } from './api-paths';
+
+const NO_RETRY_PATHS: string[] = [
+  API_PATHS.refresh,
+  API_PATHS.login,
+  API_PATHS.register,
+  API_PATHS.logout,
 ];
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
@@ -29,7 +30,7 @@ export function createBrowserFetch({
   }
 
   function refreshOnce(): Promise<boolean> {
-    refreshing ??= baseFetch(REFRESH_PATH, { method: 'POST', credentials: 'include' })
+    refreshing ??= baseFetch(API_PATHS.refresh, { method: 'POST', credentials: 'include' })
       .then((response) => response.ok)
       .catch(() => false)
       .finally(() => {

@@ -2,6 +2,7 @@ import type { paths } from '@app/contracts';
 import { queryOptions } from '@tanstack/react-query';
 import type { Client } from 'openapi-fetch';
 import { unwrap } from '@/api/api-error';
+import { API_PATHS } from '@/api/api-paths';
 import { apiClient } from '@/api/browser-client';
 
 export type ProjectListFilter = { page: number; archived?: boolean };
@@ -19,7 +20,7 @@ export function projectListQueryOptions(filter: ProjectListFilter) {
     queryKey: projectKeys.list(filter),
     queryFn: async () =>
       unwrap(
-        await apiClient.GET('/api/v1/projects', {
+        await apiClient.GET(API_PATHS.projects, {
           params: {
             query: {
               page: filter.page,
@@ -36,6 +37,6 @@ export function projectQueryOptions(projectId: string, client: Client<paths> = a
   return queryOptions({
     queryKey: projectKeys.detail(projectId),
     queryFn: async () =>
-      unwrap(await client.GET('/api/v1/projects/{projectId}', { params: { path: { projectId } } })),
+      unwrap(await client.GET(API_PATHS.project, { params: { path: { projectId } } })),
   });
 }

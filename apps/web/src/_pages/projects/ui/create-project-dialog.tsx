@@ -4,9 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
 import { routes } from '@/config/routes';
+import { createProject } from '@/entities/project/api/project-api';
 import { projectKeys } from '@/entities/project/api/project-queries';
 import { Button } from '@/ui/button';
 import { FormDialog } from '@/ui/form-dialog';
@@ -18,7 +17,7 @@ export function CreateProjectDialog() {
   const queryClient = useQueryClient();
 
   async function create(values: ProjectValues) {
-    const project = unwrap(await apiClient.POST('/api/v1/projects', { body: values }));
+    const project = await createProject(values);
     queryClient.setQueryData(projectKeys.detail(project.id), project);
     await queryClient.invalidateQueries({ queryKey: projectKeys.all });
     toast.success(`Project “${project.name}” created.`);

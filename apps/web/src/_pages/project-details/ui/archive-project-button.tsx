@@ -4,8 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Archive, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { ApiError, unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
+import { ApiError } from '@/api/api-error';
+import { updateProject } from '@/entities/project/api/project-api';
 import { projectKeys } from '@/entities/project/api/project-queries';
 import type { Project } from '@/entities/project/model/project';
 import {
@@ -28,12 +28,10 @@ export function ArchiveProjectButton({ project }: { project: Project }) {
   async function archive() {
     setPending(true);
     try {
-      const archived = unwrap(
-        await apiClient.PATCH('/api/v1/projects/{projectId}', {
-          params: { path: { projectId: project.id } },
-          body: { version: project.version, archived: true },
-        }),
-      );
+      const archived = await updateProject(project.id, {
+        version: project.version,
+        archived: true,
+      });
       queryClient.setQueryData(projectKeys.detail(project.id), archived);
       await queryClient.invalidateQueries({ queryKey: projectKeys.all });
       toast.success('Project archived. It is now read-only.');

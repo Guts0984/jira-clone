@@ -3,8 +3,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { ApiError, unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
+import { ApiError } from '@/api/api-error';
+import { changeMemberRole } from '@/entities/member/api/member-api';
 import { memberKeys } from '@/entities/member/api/member-queries';
 import type { GrantableRole, Member } from '@/entities/member/model/member';
 import { ROLE_LABELS } from '@/entities/project/model/project';
@@ -25,12 +25,7 @@ export function MemberRoleSelect({
   async function changeRole(role: GrantableRole) {
     setPending(true);
     try {
-      unwrap(
-        await apiClient.PATCH('/api/v1/projects/{projectId}/members/{userId}', {
-          params: { path: { projectId, userId: member.userId } },
-          body: { role },
-        }),
-      );
+      await changeMemberRole(projectId, member.userId, { role });
       toast.success(`${member.displayName} is now ${ROLE_LABELS[role]}.`);
     } catch (error) {
       toast.error(

@@ -1,10 +1,9 @@
 'use client';
 
+import { addMember } from '@/entities/member/api/member-api';
 import { useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
-import { unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
 import { memberKeys } from '@/entities/member/api/member-queries';
 import type { GrantableRole } from '@/entities/member/model/member';
 import { ROLE_LABELS } from '@/entities/project/model/project';
@@ -30,12 +29,7 @@ export function AddMemberDialog({
   const queryClient = useQueryClient();
 
   async function add(values: AddMemberValues) {
-    const member = unwrap(
-      await apiClient.POST('/api/v1/projects/{projectId}/members', {
-        params: { path: { projectId } },
-        body: values,
-      }),
-    );
+    const member = await addMember(projectId, values);
     await queryClient.invalidateQueries({ queryKey: memberKeys.list(projectId) });
     toast.success(`${member.displayName} joined as ${ROLE_LABELS[member.role]}.`);
   }

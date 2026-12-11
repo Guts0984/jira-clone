@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@/api/api-error';
+import { API_PATHS } from '@/api/api-paths';
 import { apiClient } from '@/api/browser-client';
 import type { TaskListQuery } from '../model/task-filter';
 
@@ -16,7 +17,7 @@ export function taskListQueryOptions(projectId: string, query: TaskListQuery) {
     queryKey: taskKeys.list(projectId, query),
     queryFn: async () =>
       unwrap(
-        await apiClient.GET('/api/v1/projects/{projectId}/tasks', {
+        await apiClient.GET(API_PATHS.tasks, {
           params: { path: { projectId }, query },
         }),
       ),
@@ -28,7 +29,7 @@ export function taskQueryOptions(projectId: string, taskId: string) {
     queryKey: taskKeys.detail(projectId, taskId),
     queryFn: async () =>
       unwrap(
-        await apiClient.GET('/api/v1/projects/{projectId}/tasks/{taskId}', {
+        await apiClient.GET(API_PATHS.task, {
           params: { path: { projectId, taskId } },
         }),
       ),

@@ -3,9 +3,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { toast } from 'sonner';
-import { ApiError, unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
+import { ApiError } from '@/api/api-error';
 import { membersQueryOptions } from '@/entities/member/api/member-queries';
+import { editTask } from '@/entities/task/api/task-api';
 import { taskKeys } from '@/entities/task/api/task-queries';
 import type { Task } from '@/entities/task/model/task';
 import {
@@ -35,12 +35,7 @@ export function EditTaskDialog({ projectId, task }: { projectId: string; task: T
   }
 
   async function save(values: TaskValues) {
-    const updated = unwrap(
-      await apiClient.PATCH('/api/v1/projects/{projectId}/tasks/{taskId}', {
-        params: { path: { projectId, taskId: task.id } },
-        body: toEditBody(task, values),
-      }),
-    );
+    const updated = await editTask(projectId, task.id, toEditBody(task, values));
     queryClient.setQueryData(taskKeys.detail(projectId, task.id), updated);
     await queryClient.invalidateQueries({ queryKey: taskKeys.all(projectId) });
     toast.success('Task saved.');

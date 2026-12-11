@@ -4,8 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Loader2, UserMinus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { ApiError, unwrap } from '@/api/api-error';
-import { apiClient } from '@/api/browser-client';
+import { ApiError } from '@/api/api-error';
+import { removeMember } from '@/entities/member/api/member-api';
 import { memberKeys } from '@/entities/member/api/member-queries';
 import type { Member } from '@/entities/member/model/member';
 import {
@@ -28,11 +28,7 @@ export function RemoveMemberButton({ projectId, member }: { projectId: string; m
   async function remove() {
     setPending(true);
     try {
-      unwrap(
-        await apiClient.DELETE('/api/v1/projects/{projectId}/members/{userId}', {
-          params: { path: { projectId, userId: member.userId } },
-        }),
-      );
+      await removeMember(projectId, member.userId);
       toast.success(`${member.displayName} was removed from the project.`);
     } catch (error) {
       toast.error(
