@@ -133,3 +133,19 @@ Format:
 - Produced by AI: `src/api/{api-error,browser-fetch,browser-client,server-client}.ts`, refresh unit tests, decisions #92–93.
 - Verified: unit tests (5 parallel 401s → 1 refresh), lint, typecheck, next build; openapi-fetch source checked for how it calls `fetch`.
 - Not yet verified against the live API (no caller before F3/F4).
+
+## F3 — Auth screens & session
+- Produced by AI: login/register screens (RHF + Zod), `entities/user`, header widget with user menu and logout, `proxy.ts`, form helpers, Playwright config + auth e2e test, decision #94.
+- Verified: lint, typecheck, unit tests, `next build`, Playwright e2e against the dev compose stack, production `next start` headers, screenshots at desktop and mobile width.
+- Corrected: shadcn's Sonner wrapper pulled in `next-themes` (removed, fixed light theme); the e2e test first matched Next's route announcer as `role=alert` and two "Projects" headings.
+- Rejected and why: `access_token` as the proxy check (expires after 15 min, #94); `?next=` return URL (more code, not needed yet); e2e test of 429 (would trip the rate limit).
+
+## B5 — Project aggregate & permissions
+- Produced by AI: Project aggregate with Member entities, value objects, role table, events, errors, one test file.
+- Verified: unit tests (role table + rule scenarios), lint incl. dependency-cruiser, typecheck.
+- Simplified on purpose: ids as strings and `Role` as a type instead of value-object classes; `ProjectDetailsChanged` (glossary name) instead of the plan's `ProjectRenamed`.
+
+## B6 — Projects & membership
+- Produced by AI: projects migration, UserDirectory (Identity OHS) + ACL adapter, project repository and queries, 8 use cases, controllers + DTOs, seed, one integration test, regenerated contracts.
+- Verified: lint (dependency-cruiser caught a cross-context import of `AuthenticatedRequest`, fixed), typecheck, unit + integration tests on real PostgreSQL, contracts check, migration + seed on the dev stack, a login + list call through Nginx.
+- Corrected: B2 repository test needed a project row after the new FK; `authorize` made public so AddMember checks the role before the email lookup.

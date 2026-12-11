@@ -38,6 +38,13 @@ describe('toApiError', () => {
     });
   });
 
+  it('answers domain field errors like request validation errors', () => {
+    const details = toApiError(
+      domainError('invalid', { fields: [{ field: 'name', reason: 'must be 1-100 characters' }] }),
+    ).body.details;
+    expect(details).toEqual([{ field: 'name', message: 'name must be 1-100 characters' }]);
+  });
+
   it('lists invalid fields for a validation error', () => {
     const error = new RequestValidationError([{ field: 'title', message: 'title is required' }]);
 

@@ -12,3 +12,4 @@ export { TypeOrmRepository } from './infrastructure/persistence/typeorm-reposito
 export { VersionConflict } from './domain/version-conflict.js';
 export { CLOCK, type Clock } from './application/clock.js';
 export { SystemClock } from './infrastructure/system-clock.js';
+export type { Page, PageRequest } from './application/page.js';

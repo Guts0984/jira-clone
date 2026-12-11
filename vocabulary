@@ -31,3 +31,7 @@ It runs on every route (registered as APP_GUARD). For Bob:
 POST is an unsafe method, so it checks the request came from our own site (the Origin header). If not → 403 CSRF_INVALID. This blocks evil sites from submitting forms to our API.
 Is the route marked @Public()? Register is, so the guard lets Bob through without login.
 (For non-public routes it would go on to check the login cookie → 401 if missing.)
+
+
+
+controller imports use cases,

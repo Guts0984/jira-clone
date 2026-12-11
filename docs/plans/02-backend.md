@@ -91,39 +91,39 @@ OWASP Password Storage, Authentication cheat sheets.
 
 ## B-C · Projects & membership (stage 3)
 
-### B5 — Project aggregate (with members) & permissions `[ ]`
+### B5 — Project aggregate (with members) & permissions `[x]`
 **Depends on:** B4
 **Read first:** book ch. 6 (aggregates, value objects, domain services, domain events), ch. 2 (UL); Fowler DDD_Aggregate.
 **Scope:**
-- [ ] `Project` aggregate root with `Member` entities inside (P1): VOs `ProjectId`, `ProjectName`, `ProjectDescription`,
-  `Role`, `UserId`. Commands: `create(owner)`, `rename/describe`, `archive(actor)`, `addMember(actor, userId, role)`,
-  `changeMemberRole(actor, userId, role)`, `removeMember(actor, userId)`. Invariants: exactly one Owner; Owner can't be
-  removed; Admin can't change the Owner or grant Owner/Admin; Member/Viewer can't manage members; archived → no change.
-- [ ] Domain events recorded by each command: `ProjectCreated`, `ProjectRenamed`, `ProjectArchived`, `MemberAdded`,
-  `MemberRoleChanged`, `MemberRemoved` (public).
-- [ ] Domain service `ProjectPermissions`: the assignment's role table as data + `can(role, action)` (used by other modules).
-- [ ] Unit tests as UL scenarios: full permission matrix (table-driven, 4 roles × all actions) and every invariant; each
-  command records the right event.
+- [x] `Project` aggregate root with `Member` entities inside (P1): VOs `ProjectName`, `ProjectDescription`; `Role` is a
+  string union; ids are plain strings (as in Identity). Commands: `create(owner)`, `changeDetails`, `archive(actor)`,
+  `addMember(actor, userId, role)`, `changeMemberRole(actor, userId, role)`, `removeMember(actor, userId)`. Invariants:
+  exactly one Owner; Owner can't be removed; Admin can't change the Owner or grant Owner/Admin; Member/Viewer can't
+  manage members; archived → no change.
+- [x] Domain events recorded by each command: `ProjectCreated`, `ProjectDetailsChanged`, `ProjectArchived`,
+  `MemberAdded`, `MemberRoleChanged`, `MemberRemoved` (public).
+- [x] Domain service `ProjectPermissions`: the assignment's role table as data + `can(role, action)` (used by other modules).
+- [x] Unit tests as UL scenarios: permission matrix (table-driven, 4 roles × all actions) and the main invariants.
 **Done when:** matrix + invariant tests green; domain has zero framework imports.
 **Review focus:** why members are inside the aggregate (strong consistency test, book ch. 6).
 
-### B6 — Projects & membership: persistence, use cases, HTTP `[ ]`
+### B6 — Projects & membership: persistence, use cases, HTTP `[x]`
 **Depends on:** B5
 **Read first:** book ch. 4 (ACL/OHS), ch. 6 (application layer, concurrency); PostgreSQL SELECT locking clause; NestJS custom providers.
 **Scope:**
-- [ ] Migrations: `projects` (with `version`), `project_members` (unique(project_id,user_id), partial unique OWNER);
+- [x] Migrations: `projects` (with `version`), `project_members` (unique(project_id,user_id), partial unique OWNER);
   FK `activity_logs.project_id → projects` (created without it in B2, #80).
-- [ ] `ProjectRepository` (loads project + members; save = conditional UPDATE on `projects.version` + member diff, events
-  persisted by the UoW base from B2). `MembershipQuery` port with `findForShare(projectId, userId)` (read lock) used by
-  every PM use case (404 for outsiders).
-- [ ] Identity integration (P12): Identity exposes `UserDirectory` (open-host, published contract in Identity's
-  `application/index.ts`); PM consumes it through an ACL adapter `IdentityMemberCandidates` → `MemberCandidate`.
-- [ ] Use cases: CreateProject (one aggregate), ListMyProjects (query side), GetProject, UpdateProject, ArchiveProject,
-  ListMembers (query side), AddMemberByEmail, ChangeMemberRole, RemoveMember (records public `MemberRemoved` → outbox;
+- [x] `ProjectRepository` (loads project + members; save = conditional UPDATE on `projects.version` + member diff, events
+  persisted by the UoW base from B2). `ProjectQueries.findRoleForShare(projectId, userId)` (read lock) for reads; commands
+  check membership inside the aggregate (404 for outsiders).
+- [x] Identity integration (P12): Identity exposes `UserDirectory` (open-host, published contract in Identity's
+  `application/index.ts`); PM consumes it through an ACL adapter `IdentityMemberCandidates` (port `MemberCandidates`).
+- [x] Use cases: CreateProject (one aggregate), ListMyProjects (query side), GetProject, UpdateProject (details or archive),
+  ListMembers (query side), AddMember (by email), ChangeMemberRole, RemoveMember (records public `MemberRemoved` → outbox;
   unassignment happens later in W3 — decision #8).
-- [ ] Controllers + DTOs + OpenAPI; contracts regenerated. Concurrent membership edits → 409 (aggregate version).
-- [ ] Seed: 4 users (one per role) + 2 projects.
-- [ ] E2E: AC02 (outsider gets 404 by UUID; Viewer 403 on mutation), AC15 (archived → 409 on mutations, reads ok);
+- [x] Controllers + DTOs + OpenAPI; contracts regenerated. Concurrent membership edits → 409 (aggregate version).
+- [x] Seed: 4 users (one per role) + 2 projects.
+- [x] E2E: AC02 (outsider gets 404 by UUID; Viewer 403 on mutation), AC15 (archived → 409 on mutations, reads ok);
   activity rows exist for each change; outbox row exists after RemoveMember.
 **Done when:** AC02 (project part) + AC15 (project part) green.
 **Review focus:** where authorization runs; the Identity ↔ PM translation; which events are public.

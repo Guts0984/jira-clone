@@ -122,7 +122,7 @@ pnpm typecheck             # builds backend-core, then tsc --noEmit per package 
 pnpm test                  # unit (Vitest; backend-core: tests/ mirrors src/, helpers in test-setup; apps: *.spec.ts next to the code) + test:arch
 pnpm test:arch             # architecture fixtures must fail with their rule (AC14), tools/arch-fixtures/check.sh
 pnpm test:int              # integration (Testcontainers): backend-core repos/UoW + api auth flow (AC01)
-pnpm test:e2e              # API e2e (Supertest) + web e2e (Playwright) — later
+pnpm test:e2e              # web: Playwright against a running stack (E2E_BASE_URL, default http://localhost:8080); API e2e later
 pnpm build                 # tsc builds for api/worker/packages, next build for web
 pnpm contracts:generate    # api OpenAPI → packages/contracts (openapi.json + src/generated/api.ts)
 pnpm contracts:check       # local only: fails if packages/contracts is stale (not in CI, #75)

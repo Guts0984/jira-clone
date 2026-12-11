@@ -102,6 +102,7 @@ Main DDD reference: *Learning Domain-Driven Design* (Khononov) — notes in
 | 91 | No shared/ folder | Chosen by the author in F1: the FSD shared layer's segments sit directly in `apps/web/src` (`api/`, `config/`, `ui/`, `lib/`); imports are `@/ui/button`, `@/config/routes`. Assignment §6 tree edited to match. |
 | 92 | SSR & expired access token (P10, final) | The server never refreshes. The server API client forwards only `access_token`; on 401 a Server Component renders without prefetched data and the browser client refreshes once and loads it. Chosen in F2. |
 | 93 | Web API client | `openapi-fetch` typed by `@app/contracts` `paths`. Browser: our own `fetch` passed to `createClient` adds `X-CSRF-Token` on unsafe methods and does a single-flight `/auth/refresh` on 401 + one retry; refresh failure → `queryClient.clear()` + `/login`. Server: `server-only` module, base URL `API_INTERNAL_URL` = backend origin (`http://backend:3000`), `redirect: 'error'`. `@app/contracts` exports its TS source for types (no build step for the web). Chosen in F2. |
+| 94 | Logged-out redirect (`proxy.ts`) | Checks the `csrf_token` cookie, which lives as long as the session, not `access_token` (gone after 15 min while the refresh token still works, #92). Optimistic only; the API still checks every request. Protected pages get `Cache-Control: no-store` so the back button after logout reloads and redirects. |
 
 ## Facts from current docs that change the assignment's wording
 

@@ -145,7 +145,6 @@ Checks run in this order; the first failing one answers:
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Request body isn't JSON / multipart where expected |
 | 415 | `FILE_TYPE_NOT_ALLOWED` | Attachment content isn't PDF/PNG/JPEG, whatever its name says |
 | 429 | `RATE_LIMITED` | Too many login/register/refresh requests from one IP (Nginx, #5, #7); `Retry-After` header |
-| 429 | `TOO_MANY_LOGIN_ATTEMPTS` | Temporary lock for this email (#6, #52); `Retry-After` header |
 | 500 | `INTERNAL_ERROR` | Anything unexpected; details only in the server log, found by `requestId` |
 
 ---

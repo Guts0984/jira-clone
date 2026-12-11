@@ -116,6 +116,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/projects': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ProjectsController_list'];
+    put?: never;
+    post: operations['ProjectsController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/projects/{projectId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ProjectsController_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['ProjectsController_update'];
+    trace?: never;
+  };
+  '/api/v1/projects/{projectId}/members': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MembersController_list'];
+    put?: never;
+    post: operations['MembersController_add'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/projects/{projectId}/members/{userId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['MembersController_remove'];
+    options?: never;
+    head?: never;
+    patch: operations['MembersController_changeRole'];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -141,6 +205,70 @@ export interface components {
       /** @example ann@example.com */
       email: string;
       password: string;
+    };
+    ProjectDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      description: string;
+      archived: boolean;
+      /** Format: date-time */
+      archivedAt: string | null;
+      /** @enum {string} */
+      myRole: 'OWNER' | 'ADMIN' | 'MEMBER' | 'VIEWER';
+      version: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ProjectPageDto: {
+      items: components['schemas']['ProjectDto'][];
+      total: number;
+      page: number;
+      limit: number;
+    };
+    CreateProjectDto: {
+      /** @example Website redesign */
+      name: string;
+      description?: string;
+    };
+    UpdateProjectDto: {
+      /** @description The version you are looking at. */
+      version: number;
+      name?: string;
+      description?: string;
+      /**
+       * @description Archive the project (Owner, final). Send alone.
+       * @enum {boolean}
+       */
+      archived?: true;
+    };
+    MemberDto: {
+      /** Format: uuid */
+      userId: string;
+      displayName: string;
+      email: string;
+      /** @enum {string} */
+      role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'VIEWER';
+      /** Format: date-time */
+      joinedAt: string;
+    };
+    MemberPageDto: {
+      items: components['schemas']['MemberDto'][];
+      total: number;
+      page: number;
+      limit: number;
+    };
+    AddMemberDto: {
+      /** @example ben@example.com */
+      email: string;
+      /** @enum {string} */
+      role: 'ADMIN' | 'MEMBER' | 'VIEWER';
+    };
+    ChangeMemberRoleDto: {
+      /** @enum {string} */
+      role: 'ADMIN' | 'MEMBER' | 'VIEWER';
     };
     ApiErrorDto: {
       /** @example VALIDATION_FAILED */
@@ -318,6 +446,195 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CurrentUserDto'];
+        };
+      };
+    };
+  };
+  ProjectsController_list: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        /** @description Omit for both. */
+        archived?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProjectPageDto'];
+        };
+      };
+    };
+  };
+  ProjectsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateProjectDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProjectDto'];
+        };
+      };
+    };
+  };
+  ProjectsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProjectDto'];
+        };
+      };
+    };
+  };
+  ProjectsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateProjectDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProjectDto'];
+        };
+      };
+    };
+  };
+  MembersController_list: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MemberPageDto'];
+        };
+      };
+    };
+  };
+  MembersController_add: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AddMemberDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MemberDto'];
+        };
+      };
+    };
+  };
+  MembersController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed; their tasks are unassigned soon after (#8). */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MembersController_changeRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangeMemberRoleDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MemberDto'];
         };
       };
     };

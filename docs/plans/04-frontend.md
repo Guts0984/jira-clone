@@ -30,15 +30,14 @@ docs for Next.js; Next.js server & client components; Next.js proxy.
 **Done when:** unit tests green.
 **Review focus:** refresh concurrency; cookie forwarding scope.
 
-### F3 — Auth screens & session `[ ]`
+### F3 — Auth screens & session `[x]`
 **Depends on:** F2
 **Scope:**
-- [ ] `_pages/login` slice (login + register screens, RHF + Zod, a11y) — P8; `entities/user` (`me` query, user card UI).
-- [ ] Logout (header widget or `features/logout` if reused) → server logout → `queryClient.clear()` → `/login`.
-- [ ] `proxy.ts`: no access cookie → redirect protected routes to `/login` (optimistic only); matcher excludes `/api`,
-  `_next/*`, assets.
-- [ ] Display 429 (Nginx rate limit / account lock) messages nicely.
-- [ ] Playwright: register → login → see projects page → logout → back button doesn't show private data.
+- [x] `_pages/login` slice (login + register screens, RHF + Zod, a11y) — P8; `entities/user` (`me` query, user card UI).
+- [x] Logout (header widget or `features/logout` if reused) → server logout → `queryClient.clear()` → `/login`.
+- [x] `proxy.ts`: no session cookie (`csrf_token`, #94) → redirect protected routes (`/`, `/projects/*`) to `/login` (optimistic only).
+- [x] Display 429 (Nginx rate limit / account lock) messages nicely.
+- [x] Playwright: register → login → see projects page → logout → back button doesn't show private data.
 **Done when:** Playwright auth flow green against compose.
 
 ### F4 — Projects list, create/edit/archive, project shell `[ ]`

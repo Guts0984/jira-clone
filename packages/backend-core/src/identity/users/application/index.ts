@@ -1,4 +1,5 @@
 export { toCurrentUser, type CurrentUser } from './current-user.js';
+export { UserDirectory, type DirectoryUser } from './user-directory.js';
 export { GetMe } from './use-cases/get-me.js';
 export { USER_REPOSITORY, type UserRepository } from './ports/out/user-repository.js';
 export { PASSWORD_HASHER, type PasswordHasher } from './ports/out/password-hasher.js';

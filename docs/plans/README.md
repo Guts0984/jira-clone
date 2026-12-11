@@ -46,11 +46,11 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 16. [x] B4 Auth use cases + HTTP (cookies, rotation, CSRF, account throttle)
 17. [x] F1 FSD skeleton, providers, shared UI
 18. [x] F2 API client, single-flight refresh, server client
-19. [ ] F3 Auth screens & session
+19. [x] F3 Auth screens & session
 
 *Slice: Projects & members*
-20. [ ] B5 Project aggregate (with members) & permissions
-21. [ ] B6 Projects & membership: persistence, use cases, HTTP
+20. [x] B5 Project aggregate (with members) & permissions
+21. [x] B6 Projects & membership: persistence, use cases, HTTP
 22. [ ] F4 Projects list, create/edit/archive, project shell
 23. [ ] F7 Members management
 

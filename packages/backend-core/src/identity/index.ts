@@ -43,3 +43,4 @@ export { LogIn, type LogInCommand } from './sessions/application/use-cases/log-i
 export { Refresh } from './sessions/application/use-cases/refresh.js';
 export { LogOut } from './sessions/application/use-cases/log-out.js';
 export { JoseTokenIssuer } from './sessions/infrastructure/jose-token-issuer.js';
+export { UserDirectory, type DirectoryUser } from './users/application/user-directory.js';

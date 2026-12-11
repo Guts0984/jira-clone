@@ -20,7 +20,8 @@ import { GetMe, LogIn, LogOut, Refresh, Register } from '@app/backend-core';
 import type { Request, Response } from 'express';
 import { ENV } from '../../../constants.js';
 import type { Env } from '../../../config/env.js';
-import { Public, type AuthenticatedRequest } from './auth.guard.js';
+import type { AuthenticatedRequest } from '../../../http/authenticated-request.js';
+import { Public } from './auth.guard.js';
 import { CurrentUserDto, LoginDto, RegisterDto } from './dto/auth.dto.js';
 import { clearSessionCookies, REFRESH_COOKIE, setSessionCookies } from './session-cookies.js';
 

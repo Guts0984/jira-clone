@@ -6,10 +6,11 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { TOKEN_ISSUER, type AccessClaims, type TokenIssuer } from '@app/backend-core';
+import { TOKEN_ISSUER, type TokenIssuer } from '@app/backend-core';
 import type { Request } from 'express';
 import { ENV } from '../../../constants.js';
 import type { Env } from '../../../config/env.js';
+import type { AuthenticatedRequest } from '../../../http/authenticated-request.js';
 import { requestContext } from '../../../http/request-context.js';
 import { CsrfInvalid, Unauthenticated } from './auth-errors.js';
 import { isValidCsrfToken } from './csrf-token.js';
@@ -18,8 +19,6 @@ import { ACCESS_COOKIE, CSRF_COOKIE, CSRF_HEADER } from './session-cookies.js';
 const PUBLIC = 'isPublic';
 /** No access token needed (register, login, refresh, logout, health). Origin is still checked. */
 export const Public = () => SetMetadata(PUBLIC, true);
-
-export type AuthenticatedRequest = Request & { auth: AccessClaims };
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 

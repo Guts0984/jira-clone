@@ -113,6 +113,10 @@ describe('TypeOrmRepository.saveAggregate', () => {
       `INSERT INTO users (id, email, display_name, password_hash, version) VALUES ($1, 'actor@example.com', 'Actor', 'hash', 1)`,
       [ACTOR_ID],
     );
+    await db.dataSource.query(
+      `INSERT INTO projects (id, name, version) VALUES ($1, 'Test project', 1)`,
+      [PROJECT_ID],
+    );
   });
 
   afterAll(async () => {

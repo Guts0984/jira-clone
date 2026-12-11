@@ -45,7 +45,7 @@ export function toApiError(exception: unknown): ApiErrorResponse {
       body: {
         code: exception.code,
         message: exception.message,
-        ...(exception.details === undefined ? {} : { details: { ...exception.details } }),
+        ...(exception.details === undefined ? {} : { details: domainDetails(exception.details) }),
       },
     };
   }
@@ -72,4 +72,15 @@ export function toApiError(exception: unknown): ApiErrorResponse {
   }
 
   return INTERNAL;
+}
+
+type DomainFieldError = { field: string; reason: string };
+
+/** Domain validation errors carry `{ fields }`; the API answers them like DTO validation: `[{ field, message }]`. */
+function domainDetails(details: Readonly<Record<string, unknown>>): ApiErrorDto['details'] {
+  const fields = details['fields'] as DomainFieldError[] | undefined;
+  if (Array.isArray(fields)) {
+    return fields.map(({ field, reason }) => ({ field, message: `${field} ${reason}` }));
+  }
+  return { ...details };
 }
