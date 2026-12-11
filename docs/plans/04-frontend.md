@@ -61,14 +61,14 @@ docs for Next.js; Next.js server & client components; Next.js proxy.
 **Done when:** AC07 green.
 **Review focus:** where the QueryClient is created on the server.
 
-### F6 — Task create/edit/details, change status (optimistic), drag-and-drop `[ ]`
+### F6 — Task create/edit/details, change status (optimistic), drag-and-drop `[~]`
 **Depends on:** F5
 **Read first:** TanStack optimistic updates; dnd-kit docs (accessibility section).
 **Scope:**
-- [ ] `features/create-task`, task details page/panel with edit form (sends `version`), soft delete.
-- [ ] `features/change-task-status`: optimistic update per the skill recipe; 409 → rollback + toast + refetch.
-- [ ] Drag-and-drop between board columns (decision #11) using the same mutation; keyboard alternative (status select).
-- [ ] Playwright AC08: forced API error → UI rolls back; concurrent edit → 409 message and fresh data.
+- [x] `features/create-task`, task details page/panel with edit form (sends `version`), soft delete.
+- [x] `features/change-task-status`: optimistic update per the skill recipe; 409 → rollback + toast + refetch.
+- [x] Drag-and-drop between board columns (decision #11) using the same mutation; keyboard alternative (status select).
+- [x] Playwright AC08: forced API error → UI rolls back; concurrent edit → 409 message and fresh data.
 **Done when:** AC08 green.
 
 ### F7 — Members management `[x]`

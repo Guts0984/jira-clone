@@ -21,3 +21,12 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   HIGH: 'High',
   URGENT: 'Urgent',
 };
+
+export const NEXT_STATUSES: Record<TaskStatus, TaskStatus[]> = {
+  TODO: ['IN_PROGRESS'],
+  IN_PROGRESS: ['IN_REVIEW'],
+  IN_REVIEW: ['DONE', 'IN_PROGRESS'],
+  DONE: ['TODO'],
+};
+
+export const canMoveTo = (from: TaskStatus, to: TaskStatus) => NEXT_STATUSES[from].includes(to);

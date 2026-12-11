@@ -22,3 +22,15 @@ export function taskListQueryOptions(projectId: string, query: TaskListQuery) {
       ),
   });
 }
+
+export function taskQueryOptions(projectId: string, taskId: string) {
+  return queryOptions({
+    queryKey: taskKeys.detail(projectId, taskId),
+    queryFn: async () =>
+      unwrap(
+        await apiClient.GET('/api/v1/projects/{projectId}/tasks/{taskId}', {
+          params: { path: { projectId, taskId } },
+        }),
+      ),
+  });
+}

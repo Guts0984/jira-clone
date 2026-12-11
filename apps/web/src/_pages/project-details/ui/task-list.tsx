@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, SearchX } from 'lucide-react';
+import { routes } from '@/config/routes';
 import { taskListQueryOptions } from '@/entities/task/api/task-queries';
 import { TASK_PAGE_SIZE, type TaskFilter, toListQuery } from '@/entities/task/model/task-filter';
 import { TaskRow } from '@/entities/task/ui/task-row';
@@ -55,7 +56,7 @@ export function TaskList({
         </div>
         <ul className="divide-y">
           {data.items.map((task) => (
-            <TaskRow key={task.id} task={task} />
+            <TaskRow key={task.id} task={task} href={routes.task(projectId, task.id)} />
           ))}
         </ul>
       </Card>

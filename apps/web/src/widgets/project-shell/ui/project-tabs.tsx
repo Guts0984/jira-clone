@@ -16,7 +16,8 @@ export function ProjectTabs({ projectId }: { projectId: string }) {
   return (
     <nav aria-label="Project sections" className="flex gap-1 border-b">
       {tabs.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href;
+        const active =
+          pathname === href || (label === 'Overview' && pathname.startsWith(`${href}/tasks/`));
         return (
           <Link
             key={href}

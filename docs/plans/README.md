@@ -63,7 +63,7 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 29. [x] B9 Tasks query side + HTTP
 30. [x] B10 Seed 10k + EXPLAIN ANALYZE
 31. [x] F5 Task list/board, SSR hydration, URL filters
-32. [ ] F6 Task forms, optimistic status change, drag-and-drop ◆
+32. [~] F6 Task forms, optimistic status change, drag-and-drop ◆
 
 **Stage 5 — Collaboration & import (≈4 days)**
 

@@ -13,6 +13,7 @@ import {
   type TaskStatus,
 } from '@/entities/task/model/task';
 import { TASK_SORTS, type TaskFilter, type TaskSort } from '@/entities/task/model/task-filter';
+import { CreateTaskDialog } from '@/features/create-task/ui/create-task-dialog';
 import { Button } from '@/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
 import { ALL, FilterSelect } from './filter-select';
@@ -22,10 +23,12 @@ export function TaskToolbar({
   projectId,
   filter,
   update,
+  canEdit,
 }: {
   projectId: string;
   filter: TaskFilter;
   update: (change: Partial<TaskFilter>) => void;
+  canEdit: boolean;
 }) {
   const { data: members } = useQuery(membersQueryOptions(projectId));
   const onSearch = useCallback((q: string) => update({ q }), [update]);
@@ -62,6 +65,7 @@ export function TaskToolbar({
               </TabsTrigger>
             </TabsList>
           </Tabs>
+          {canEdit && <CreateTaskDialog projectId={projectId} />}
         </div>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">

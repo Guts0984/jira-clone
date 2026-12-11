@@ -1,5 +1,10 @@
 import { Archive, Eye } from 'lucide-react';
-import { canArchive, canChangeDetails, type Project } from '@/entities/project/model/project';
+import {
+  canArchive,
+  canChangeDetails,
+  canWorkOnTasks,
+  type Project,
+} from '@/entities/project/model/project';
 import { RoleBadge } from '@/entities/project/ui/role-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/ui/alert';
 import { ArchiveProjectButton } from './archive-project-button';
@@ -40,7 +45,7 @@ export function ProjectOverview({ project }: { project: Project }) {
           You can view this project. Only Owners and Admins change its details.
         </p>
       )}
-      <TasksSection projectId={project.id} />
+      <TasksSection projectId={project.id} canEdit={canWorkOnTasks(project)} />
     </div>
   );
 }

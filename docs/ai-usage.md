@@ -221,3 +221,11 @@ Format:
   via `router.replace` lost quick changes → `history.replaceState`; 4xx retries hid "Project not found"; parallel e2e
   hit the auth rate limit → serial; cross-entity import → `helpers/initials.ts`.
 - Rejected: Zustand for filters (URL is the state, AC07).
+
+## F6
+- AI produced: create/edit/delete task UI, task details page, optimistic `useChangeTaskStatus`, status select, dnd-kit board,
+  AC08 Playwright test, Playwright saved member session.
+- Verified: lint, typecheck, unit tests, arch tests, `next build`, 7 Playwright tests, a mouse drag on the dev stack with screenshots.
+- Corrected: e2e waited on a heading that the board card also has → wait for the URL; direct PATCH in the test needed the `Origin`
+  header (same-origin CSRF check); the suite hit the Nginx auth limit → saved session instead of a login per test.
+- Rejected: `@dnd-kit/react` (0.x, not stable), raising the Nginx limit for tests.
