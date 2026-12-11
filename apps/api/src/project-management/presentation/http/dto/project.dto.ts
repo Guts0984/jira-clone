@@ -16,7 +16,7 @@ import {
   ROLES,
   type Role,
 } from '@app/backend-core';
-import { PageQueryDto } from './page.dto.js';
+import { PageQueryDto } from '../../../../http/page.dto.js';
 
 export class CreateProjectDto {
   @ApiProperty({ example: 'Website redesign', minLength: 1, maxLength: PROJECT_NAME_MAX_LENGTH })

@@ -3,6 +3,7 @@ import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ConfigModule } from './config/config.module.js';
 import { HealthController } from './health/health.controller.js';
 import { IdentityModule } from './identity/identity.module.js';
+import { ImportsModule } from './imports/imports.module.js';
 import { ProjectManagementModule } from './project-management/project-management.module.js';
 import { ApiErrorFilter } from './http/api-error.filter.js';
 import { createValidationPipe } from './http/validation.js';
@@ -16,6 +17,7 @@ import { PersistenceModule } from './persistence/persistence.module.js';
     PersistenceModule,
     IdentityModule,
     ProjectManagementModule,
+    ImportsModule,
   ],
   controllers: [HealthController],
   providers: [

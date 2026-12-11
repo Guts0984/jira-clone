@@ -200,7 +200,7 @@ isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
 Cut by the author (#96). Assignment §11 allows cutting comments. The comment endpoints of assignment §8 stay
 unimplemented and are listed as unfinished in the README "Known limitations" (Q4).
 
-### B12 — Attachments + storage port (shrunk) `[~]`
+### B12 — Attachments + storage port (shrunk) `[x]`
 **Depends on:** B9
 **Read first:** book ch. 5 (two stores, compensation); OWASP File Upload cheat sheet; NestJS file-upload docs.
 **Scope (shrunk, #96 — security rules of AC09 are not shrunk):**

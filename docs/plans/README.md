@@ -68,7 +68,7 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 **Stage 5 — Import, attachments, activity (scope cut by the author, #96)**
 
 *Slice: CSV import (first)*
-33. [~] B12 Attachments + storage port (shrunk: the storage port is needed by the import)
+33. [x] B12 Attachments + storage port (shrunk: the storage port is needed by the import)
 34. [ ] B14 Request import + outbox + progress endpoint
 35. [ ] W4 CSV import process manager
 36. [ ] W5 Crash/retry proof

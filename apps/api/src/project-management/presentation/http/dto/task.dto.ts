@@ -23,7 +23,7 @@ import {
   TASK_TITLE_MAX_LENGTH,
   type TaskStatus,
 } from '@app/backend-core';
-import { PageQueryDto } from './page.dto.js';
+import { PageQueryDto } from '../../../../http/page.dto.js';
 
 const SORT_VALUES = TASK_SORT_FIELDS.flatMap((field) => [field, `-${field}`]);
 const ASSIGNEE_FILTER = /^(none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;

@@ -22,7 +22,7 @@ import {
 import { AddMember, ChangeMemberRole, ListMembers, RemoveMember } from '@app/backend-core';
 import type { AuthenticatedRequest } from '../../../http/authenticated-request.js';
 import { AddMemberDto, ChangeMemberRoleDto, MemberDto, MemberPageDto } from './dto/member.dto.js';
-import { PageQueryDto } from './dto/page.dto.js';
+import { PageQueryDto } from '../../../http/page.dto.js';
 
 @ApiTags('members')
 @ApiCookieAuth()
