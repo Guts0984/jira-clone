@@ -154,3 +154,9 @@ Format:
 - Produced by AI: project entity, projects list with URL filter/pagination, create/edit/archive dialogs, project page with sidebar, login demo-accounts cheatsheet, shared form-error helper, API error-details alignment, e2e test.
 - Verified: lint, typecheck, build, unit tests, 2 Playwright tests against the dev stack, screenshots as Owner and Viewer.
 - Corrected: a URL helper exported from a client file was called by a server component (moved to a plain module); optional query param under `exactOptionalPropertyTypes`.
+
+## F7 — Members management
+- Produced by AI: project shell (sidebar + tabs layout), members page, role select, add/remove dialogs, member entity,
+  members e2e test.
+- Verified: lint, typecheck, unit tests, build, 3 Playwright tests, screenshots as Owner/Admin/Viewer.
+- Corrected: e2e locator `Role` matched the row selects too (scoped to the dialog).

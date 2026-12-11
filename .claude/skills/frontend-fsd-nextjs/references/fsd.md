@@ -16,7 +16,7 @@ their segments may import each other.
 
 ## What goes where
 - **Shared**: connection to the outside world (API client, env, 3rd-party libs) and self-contained libs. No business
-  logic. Segments: `api`, `ui`, `lib` (focused libs, each with one area, documented — no `utils` dump), `config`,
+  logic. Segments: `api`, `ui`, `lib` (in this project named `helpers`, #95; focused, each with one area, documented — no `utils` dump), `config`,
   `routes`, `i18n`.
 - **Entities**: business concepts (User, Task, Project…). May have `model` (data, validation schemas), `api`
   (requests), `ui` (reusable visual representation; behaviour injected via props/slots). Entity slices don't import

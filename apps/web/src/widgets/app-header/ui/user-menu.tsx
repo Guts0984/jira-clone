@@ -46,7 +46,7 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-auto gap-2 rounded-full py-1 pr-3 pl-1">
-          <UserAvatar user={user} />
+          <UserAvatar name={user.displayName} />
           <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">
             {user.displayName}
           </span>

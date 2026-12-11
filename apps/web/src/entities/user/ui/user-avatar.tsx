@@ -1,5 +1,4 @@
 import { Avatar, AvatarFallback } from '@/ui/avatar';
-import type { CurrentUser } from '../model/current-user';
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -9,11 +8,11 @@ function initials(name: string): string {
     .join('');
 }
 
-export function UserAvatar({ user }: { user: CurrentUser }) {
+export function UserAvatar({ name }: { name: string }) {
   return (
     <Avatar>
       <AvatarFallback className="bg-primary/10 font-medium text-primary">
-        {initials(user.displayName)}
+        {initials(name)}
       </AvatarFallback>
     </Avatar>
   );

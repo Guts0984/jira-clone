@@ -40,7 +40,7 @@ docs for Next.js; Next.js server & client components; Next.js proxy.
 - [x] Playwright: register → login → see projects page → logout → back button doesn't show private data.
 **Done when:** Playwright auth flow green against compose.
 
-### F4 — Projects list, create/edit/archive, project shell `[~]`
+### F4 — Projects list, create/edit/archive, project shell `[x]`
 **Depends on:** F3, B6
 **Scope:**
 - [x] `entities/project` (query keys, queries, card UI), `_pages/projects` list (pagination in URL), create-project form,
@@ -71,7 +71,7 @@ docs for Next.js; Next.js server & client components; Next.js proxy.
 - [ ] Playwright AC08: forced API error → UI rolls back; concurrent edit → 409 message and fresh data.
 **Done when:** AC08 green.
 
-### F7 — Members management `[ ]`
+### F7 — Members management `[x]`
 **Depends on:** F4, B6
 **Scope:** members list, add by email, change role, remove (confirm dialog explains the member's tasks will be unassigned shortly — eventually consistent, decision #8);
 controls shown per role; errors from backend (403/409) displayed.

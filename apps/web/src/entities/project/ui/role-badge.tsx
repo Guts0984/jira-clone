@@ -1,13 +1,6 @@
 import { cn } from 'cn';
 import { Badge } from '@/ui/badge';
-import type { ProjectRole } from '../model/project';
-
-const LABELS: Record<ProjectRole, string> = {
-  OWNER: 'Owner',
-  ADMIN: 'Admin',
-  MEMBER: 'Member',
-  VIEWER: 'Viewer',
-};
+import { type ProjectRole, ROLE_LABELS } from '../model/project';
 
 const STYLES: Record<ProjectRole, string> = {
   OWNER: 'border-transparent bg-primary/10 text-primary',
@@ -19,7 +12,7 @@ const STYLES: Record<ProjectRole, string> = {
 export function RoleBadge({ role, className }: { role: ProjectRole; className?: string }) {
   return (
     <Badge variant="outline" className={cn(STYLES[role], className)}>
-      {LABELS[role]}
+      {ROLE_LABELS[role]}
     </Badge>
   );
 }
