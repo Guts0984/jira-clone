@@ -56,7 +56,7 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 
 *Slice: Tasks*
 24. [x] B7 Task aggregate
-25. [ ] B8 Tasks persistence + use cases (ChangeTaskStatus)
+25. [~] B8 Tasks persistence + use cases (ChangeTaskStatus)
 26. [ ] W1 Worker bootstrap & lifecycle
 27. [ ] W2 Outbox relay (generic)
 28. [ ] W3 Policy: unassign tasks of a removed member

@@ -143,14 +143,14 @@ OWASP Password Storage, Authentication cheat sheets.
 **Done when:** 100% of the transition table covered.
 **Review focus:** where the transition table lives and how to add one (defense live task).
 
-### B8 — Tasks persistence + use cases (incl. ChangeTaskStatus) `[ ]`
+### B8 — Tasks persistence + use cases (incl. ChangeTaskStatus) `[~]`
 **Depends on:** B6, B7
 **Read first:** book ch. 5 (transactional behaviour, idempotency), ch. 6 (concurrency); PostgreSQL transaction
 isolation; TypeORM transactions; skill §3 "Mandatory defense flow".
 **Scope:**
 - [ ] Migration `tasks` (+ checks, FKs, `version`, `deleted_at`).
 - [ ] Repository: save = single conditional UPDATE (0 rows → reload → 404 or 409) + events via UoW.
-- [ ] Use cases: CreateTask (assignee eligibility), EditTask (version), AssignTask / UnassignTask (version),
+- [ ] Use cases: CreateTask (assignee eligibility), EditTask (version; also assign / unassign, one PATCH per api.md),
   DeleteTask (soft, version), GetTask, ChangeTaskStatus (full flow, membership `FOR SHARE`).
 - [ ] Integration tests: AC03 (invalid transition → DB unchanged), AC04 (two concurrent same-version updates → one ok, one
   409 — real parallel transactions), AC05 (forced failure writing the activity row → task unchanged), AC06 (assignee from

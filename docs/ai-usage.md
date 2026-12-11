@@ -165,3 +165,11 @@ Format:
 - Produced by AI: Task aggregate, status table, title/description/due-date VOs, errors, events, AssigneeEligibility, tests.
 - Verified: 16-pair transition table test, VO limit tests, lint (incl. depcruise), typecheck.
 - Corrected: lint `require-await` in a test fake.
+
+## B8 — Tasks persistence + use cases
+- Produced by AI: tasks migration, repository (conditional UPDATE), queries, FOR SHARE access adapter, use cases,
+  integration tests (AC03–AC06, removal race).
+- Verified: 14 integration tests on real PostgreSQL, lint/depcruise, typecheck, all unit tests, migration on the dev stack.
+- Corrected: AC04 first failed (stale request got TASK_INVALID_TRANSITION) → client version now checked before the
+  domain rule; depcruise caught tasks importing projects internals → via projects' public index; an F4 type error in
+  `api-error.ts` found by the full typecheck.

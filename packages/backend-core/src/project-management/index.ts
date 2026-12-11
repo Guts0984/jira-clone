@@ -32,3 +32,7 @@ export {
   TaskInvalidTransition,
   TaskNotFound,
 } from './tasks/domain/errors.js';
+export * from './tasks/application/index.js';
+export { TypeOrmTaskRepository } from './tasks/infrastructure/typeorm-task-repository.js';
+export { TypeOrmTaskQueries } from './tasks/infrastructure/typeorm-task-queries.js';
+export { TypeOrmProjectAccess } from './tasks/infrastructure/typeorm-project-access.js';
