@@ -23,23 +23,23 @@ apps/web/
     widgets/                   # big reusable blocks (project-sidebar, task-board) — only if reused or page has several big blocks
     features/                  # user interactions reused across pages (change-task-status, create-task, import-tasks …)
     entities/                  # task, project, user, member, comment, attachment, activity, import
-    api/ config/ ui/ lib/      # the FSD shared layer, directly in src (no shared/ folder, decision #91)
+    api/ config/ ui/ helpers/  # the FSD shared layer, directly in src (no shared/ folder, decision #91)
 ```
 
 ## Rules
 
-1. **Imports only go down**: `_app → _pages → widgets → features → entities → api/config/ui/lib`. Skipping layers is allowed.
+1. **Imports only go down**: `_app → _pages → widgets → features → entities → api/config/ui/helpers`. Skipping layers is allowed.
 2. **No cross-imports between slices of the same layer.** Entities may reference each other only through `@x`
    (`entities/task/@x/project.ts`), sparingly, with a comment why.
 3. **No `index.ts` files (decision #90)**: import the file directly, e.g. `@/ui/button`, `@/_pages/login/ui/login-page`.
    Server-only files start with `import 'server-only'`.
-4. **Segments by purpose**: `ui`, `model`, `api`, `lib`, `config` (top-level `src/api|config|ui|lib` hold what FSD calls shared). Never `components`,
-   `hooks`, `types`, `utils`, `helpers`.
+4. **Segments by purpose**: `ui`, `model`, `api`, `helpers` (FSD calls it `lib`, #95), `config` (top-level `src/api|config|ui|helpers` hold what FSD calls shared). Never `components`,
+   `hooks`, `types`, `utils`.
 5. **Names from the ubiquitous language** (`docs/ubiquitous-language.md`): slices, components, UI labels and messages use
    the same terms as the backend (Task, Member, Archive …) — no synonyms like "ticket" or "collaborator".
 6. **Not everything is a feature.** Put UI in the page slice until it is reused. Optimize for a newcomer finding the key
    interactions fast.
-7. `src/api|config|ui|lib` (FSD shared) have no business logic (business-themed visuals are fine) and no slices.
+7. `src/api|config|ui|helpers` (FSD shared) have no business logic (business-themed visuals are fine) and no slices.
 8. Route files in `app/` are thin re-exports (component + `metadata`/`generateMetadata`). No logic there.
 9. **Server Components by default**; `'use client'` only on interactive leaves.
 

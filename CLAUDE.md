@@ -80,7 +80,7 @@ apps/web/proxy.ts      Next.js 16+ proxy (formerly middleware), only if needed
 apps/web/src/_app/     FSD app layer (providers, styles, api-routes)
 apps/web/src/_pages/   FSD pages layer
 apps/web/src/widgets | features | entities
-apps/web/src/api | config | ui | lib   the FSD "shared" layer, without a shared/ folder (decision #91)
+apps/web/src/api | config | ui | helpers   the FSD "shared" layer, without a shared/ folder (#91); `helpers` instead of FSD's `lib` (#95)
 ```
 Imports go only to layers strictly below; no cross-imports between slices of one layer
 (entities may use `@x` sparingly). **No `index.ts` files in `apps/web`**: import the file directly

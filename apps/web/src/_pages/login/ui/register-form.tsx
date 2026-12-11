@@ -14,7 +14,8 @@ import { Button } from '@/ui/button';
 import { FieldGroup } from '@/ui/field';
 import { FormAlert } from '@/ui/form-alert';
 import { TextField } from '@/ui/text-field';
-import { showApiError } from '../lib/show-api-error';
+import { showFormError } from '@/helpers/show-form-error';
+import { AUTH_MESSAGES } from '../config/auth-messages';
 import { type RegisterValues, registerSchema } from '../model/auth-schemas';
 
 export function RegisterForm() {
@@ -31,7 +32,7 @@ export function RegisterForm() {
       toast.success(`Welcome, ${user.displayName}!`);
       router.replace(routes.home);
     } catch (error) {
-      showApiError(form, error);
+      showFormError(form, error, { messages: AUTH_MESSAGES, fieldCodes: { EMAIL_TAKEN: 'email' } });
     }
   }
 

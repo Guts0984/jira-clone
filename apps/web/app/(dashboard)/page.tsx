@@ -1,1 +1,1 @@
-export { HomePage as default } from '@/_pages/home/ui/home-page';
+export { metadata, ProjectsPage as default } from '@/_pages/projects/ui/projects-page';

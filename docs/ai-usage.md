@@ -149,3 +149,8 @@ Format:
 - Produced by AI: projects migration, UserDirectory (Identity OHS) + ACL adapter, project repository and queries, 8 use cases, controllers + DTOs, seed, one integration test, regenerated contracts.
 - Verified: lint (dependency-cruiser caught a cross-context import of `AuthenticatedRequest`, fixed), typecheck, unit + integration tests on real PostgreSQL, contracts check, migration + seed on the dev stack, a login + list call through Nginx.
 - Corrected: B2 repository test needed a project row after the new FK; `authorize` made public so AddMember checks the role before the email lookup.
+
+## F4 — Projects UI
+- Produced by AI: project entity, projects list with URL filter/pagination, create/edit/archive dialogs, project page with sidebar, login demo-accounts cheatsheet, shared form-error helper, API error-details alignment, e2e test.
+- Verified: lint, typecheck, build, unit tests, 2 Playwright tests against the dev stack, screenshots as Owner and Viewer.
+- Corrected: a URL helper exported from a client file was called by a server component (moved to a plain module); optional query param under `exactOptionalPropertyTypes`.

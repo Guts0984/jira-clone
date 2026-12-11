@@ -13,8 +13,10 @@ import { Button } from '@/ui/button';
 import { FieldGroup } from '@/ui/field';
 import { FormAlert } from '@/ui/form-alert';
 import { TextField } from '@/ui/text-field';
-import { showApiError } from '../lib/show-api-error';
+import { showFormError } from '@/helpers/show-form-error';
+import { AUTH_MESSAGES } from '../config/auth-messages';
 import { type LoginValues, loginSchema } from '../model/auth-schemas';
+import { DemoAccounts } from './demo-accounts';
 
 export function LoginForm() {
   const router = useRouter();
@@ -29,34 +31,43 @@ export function LoginForm() {
       getQueryClient().setQueryData(meQueryKey, user);
       router.replace(routes.home);
     } catch (error) {
-      showApiError(form, error);
+      showFormError(form, error, { messages: AUTH_MESSAGES });
     }
+  }
+
+  function fillDemo(email: string, password: string) {
+    form.clearErrors();
+    form.setValue('email', email);
+    form.setValue('password', password);
   }
 
   const { isSubmitting, errors } = form.formState;
   return (
-    <form onSubmit={(event) => void form.handleSubmit(onSubmit)(event)} noValidate>
-      <FieldGroup>
-        <FormAlert message={errors.root?.message} />
-        <TextField
-          control={form.control}
-          name="email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-        />
-        <TextField
-          control={form.control}
-          name="password"
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-        />
-        <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" aria-hidden />}
-          Log in
-        </Button>
-      </FieldGroup>
-    </form>
+    <div className="space-y-6">
+      <form onSubmit={(event) => void form.handleSubmit(onSubmit)(event)} noValidate>
+        <FieldGroup>
+          <FormAlert message={errors.root?.message} />
+          <TextField
+            control={form.control}
+            name="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+          />
+          <TextField
+            control={form.control}
+            name="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+          />
+          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className="animate-spin" aria-hidden />}
+            Log in
+          </Button>
+        </FieldGroup>
+      </form>
+      <DemoAccounts onPick={fillDemo} />
+    </div>
   );
 }

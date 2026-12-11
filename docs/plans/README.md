@@ -51,7 +51,7 @@ DDD reference for every backend/design step: *Learning Domain-Driven Design* (no
 *Slice: Projects & members*
 20. [x] B5 Project aggregate (with members) & permissions
 21. [x] B6 Projects & membership: persistence, use cases, HTTP
-22. [ ] F4 Projects list, create/edit/archive, project shell
+22. [~] F4 Projects list, create/edit/archive, project shell
 23. [ ] F7 Members management
 
 *Slice: Tasks*

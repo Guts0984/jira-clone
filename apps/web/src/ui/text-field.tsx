@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/ui/field';
 import { Input } from '@/ui/input';
+import { Textarea } from '@/ui/textarea';
 
 type TextFieldProps<T extends FieldValues> = {
   control: Control<T>;
@@ -12,6 +13,7 @@ type TextFieldProps<T extends FieldValues> = {
   type?: 'text' | 'email' | 'password';
   autoComplete?: string;
   description?: string;
+  multiline?: boolean;
 };
 
 export function TextField<T extends FieldValues>({
@@ -21,6 +23,7 @@ export function TextField<T extends FieldValues>({
   type = 'text',
   autoComplete,
   description,
+  multiline = false,
 }: TextFieldProps<T>) {
   const id = useId();
   return (
@@ -30,16 +33,28 @@ export function TextField<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={id}>{label}</FieldLabel>
-          <Input
-            {...field}
-            id={id}
-            type={type}
-            autoComplete={autoComplete}
-            aria-invalid={fieldState.invalid}
-            aria-describedby={
-              fieldState.invalid ? `${id}-error` : description ? `${id}-description` : undefined
-            }
-          />
+          {multiline ? (
+            <Textarea
+              {...field}
+              id={id}
+              rows={4}
+              aria-invalid={fieldState.invalid}
+              aria-describedby={
+                fieldState.invalid ? `${id}-error` : description ? `${id}-description` : undefined
+              }
+            />
+          ) : (
+            <Input
+              {...field}
+              id={id}
+              type={type}
+              autoComplete={autoComplete}
+              aria-invalid={fieldState.invalid}
+              aria-describedby={
+                fieldState.invalid ? `${id}-error` : description ? `${id}-description` : undefined
+              }
+            />
+          )}
           {fieldState.invalid ? (
             <FieldError id={`${id}-error`} errors={[fieldState.error]} />
           ) : (

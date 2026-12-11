@@ -10,7 +10,7 @@ and has loading / error / empty states for what it adds. Every screen must look 
 **Read first:** FSD overview, layers, slices-segments, public-api, with-nextjs; TanStack advanced-ssr; shadcn/ui install
 docs for Next.js; Next.js server & client components; Next.js proxy.
 **Scope:**
-- [x] `app/` (routing only), `src/_app` (Providers with `getQueryClient` pattern, global styles), `src/{api,ui,lib,config}` (no `shared/` folder, #91).
+- [x] `app/` (routing only), `src/_app` (Providers with `getQueryClient` pattern, global styles), `src/{api,ui,helpers,config}` (no `shared/` folder, #91).
 - [x] shadcn/ui into `src/ui` (one file per component, no index — #90); Tailwind setup per shadcn docs.
 - [x] `src/config`: zod-validated env split into public (build-time `NEXT_PUBLIC_*`) and server runtime (`API_INTERNAL_URL`).
 - [x] Path alias `@/` → `src/`; direct file imports, no `index.ts` (decision #90).
@@ -40,10 +40,10 @@ docs for Next.js; Next.js server & client components; Next.js proxy.
 - [x] Playwright: register → login → see projects page → logout → back button doesn't show private data.
 **Done when:** Playwright auth flow green against compose.
 
-### F4 — Projects list, create/edit/archive, project shell `[ ]`
+### F4 — Projects list, create/edit/archive, project shell `[~]`
 **Depends on:** F3, B6
 **Scope:**
-- [ ] `entities/project` (query keys, queries, card UI), `_pages/projects` list (pagination in URL), create-project form,
+- [x] `entities/project` (query keys, queries, card UI), `_pages/projects` list (pagination in URL), create-project form,
   `_pages/project-details` shell with sidebar (widget only if reused across project pages), edit + archive (Owner only;
   archived banner, mutations hidden/disabled — backend still authoritative).
 **Done when:** UI flows work; viewer sees read-only UI.

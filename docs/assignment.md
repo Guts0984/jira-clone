@@ -172,12 +172,12 @@ apps/web/
       user/
     api/                    # FSD shared layer — без папки shared/
     ui/
-    lib/
+    helpers/
     config/
 ```
 
-- Напрям залежностей: app → views → widgets → features → entities → api/config/ui/lib (shared-шар, без папки shared/). Шари можуть пропускатися. Slices одного шару не імпортують одна одну; винятки для entities через explicit cross-reference лише за обґрунтуванням. api/config/ui/lib та App не мають звичайних business slices.
-- Segments: ui, model, api, lib, config за потреби; без index.ts файлів — модулі імпортуються напряму за шляхом файлу (наприклад `@/ui/button`). Server-only модулі позначаються `import 'server-only'`.
+- Напрям залежностей: app → views → widgets → features → entities → api/config/ui/helpers (shared-шар, без папки shared/). Шари можуть пропускатися. Slices одного шару не імпортують одна одну; винятки для entities через explicit cross-reference лише за обґрунтуванням. api/config/ui/lib та App не мають звичайних business slices.
+- Segments: ui, model, api, helpers (у FSD це lib), config за потреби; без index.ts файлів — модулі імпортуються напряму за шляхом файлу (наприклад `@/ui/button`). Server-only модулі позначаються `import 'server-only'`.
 - Next.js route files — тонкі composition entrypoints. Не дублювати бізнес-логіку в app router.
 - Server Components за замовчуванням; Client Components для інтерактивності. SSR prefetch + TanStack Query hydration хоча б для project details; QueryClient ізольований на server request. Не кешувати приватні дані між користувачами.
 - Server state — TanStack Query; filters/pagination — URL; forms — RHF; local UI — React state; Zustand тільки за потреби. Query keys включають projectId та filters; очищення приватного кешу при logout.
